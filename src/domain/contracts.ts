@@ -51,6 +51,8 @@ export type ProductContext = {
   options: ProductSupplierOption[];
   /** Keyed by supplier code. */
   reliability: Record<string, SupplierReliability>;
+  /** Supplier display names keyed by code, for plain-language sentences. */
+  supplierNames: Record<string, string>;
 };
 
 // ---------- Priority view ----------

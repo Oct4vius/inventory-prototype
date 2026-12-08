@@ -30,3 +30,22 @@ Decisions taken where the brief left room. Each one favours the operations lead 
   largest of its reasons, not the sum, so the same money is not counted twice.
 - **Supplier choice minimises total expected cost in dollars** (purchase cost plus the expected cost of
   running out before the order arrives), so every factor is comparable and the trade-off reads as money.
+
+## Formulas (approved Dec 8)
+`d` = forecast daily demand, `LT` = effective lead time. All thresholds come from `src/config/business-rules.ts`.
+- **Demand:** `avg28 = units28d / min(28, historyDays)`, same for 90. `blended = 0.6·avg28 + 0.4·avg90`.
+  `trend = clamp(units90d / unitsPrev90d, 0.7, 1.3)`, or 1 with under 180 days of history. `d = blended × trend`.
+  Under 28 days of history the product is "new" and its forecast is flagged as low-confidence.
+- **Effective lead time:** quoted lead time + the supplier's average days late.
+- **Safety stock:** `SS = z·√(LT·σd² + d²·σLT²)`, with z from a fixed table (95% → 1.645). **Reorder point:** `d·LT + SS`.
+- **Days of cover:** on hand / d. Open POs are shown separately.
+- **Stock-out risk:** runs out on `as_of + on_hand/d`; next arrival is the nearest open PO (expected date, pushed by
+  the supplier's average delay) or, with no PO, ordering today from the fastest supplier. If no supplier is on file,
+  the gap counts one review period. **Revenue at risk = d × days without stock × unit price.**
+- **Excess:** cover above 120 days. `excess = on_hand − d·120` (all stock when demand is 0). **Cash tied up = excess × unit cost.**
+  New products are not flagged: launch stock is normal.
+- **Late supplier:** open PO past its expected date. Its impact is the product's revenue at risk (not counted twice).
+- **Order quantity per supplier:** `d·(LT + 14) + SS − on hand − on order`, rounded up, at least the MOQ.
+- **Supplier choice:** lowest purchase cost + expected lost gross margin (units short before arrival × (price − cost)).
+- **Revenue vs margin:** the priority view ranks by revenue at risk (what ops and sales track); supplier choice uses
+  lost margin because it is weighed against purchase cost, and revenue would overstate the value of speed.
