@@ -1,0 +1,46 @@
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getPublicEnv } from "@/lib/env";
+import type { Database } from "@/lib/database.types";
+
+/**
+ * Supabase client for Server Components, Server Actions and Route Handlers.
+ * It acts as the signed-in user (publishable key + the user's JWT from cookies),
+ * so every query goes through Row Level Security.
+ */
+export async function createClient() {
+  const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY } = getPublicEnv();
+  const cookieStore = await cookies();
+
+  return createServerClient<Database>(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+        } catch {
+          // Server Components can't write cookies. That's fine: src/proxy.ts
+          // refreshes the session and writes the cookies on every request.
+        }
+      },
+    },
+  });
+}
+
+export type CurrentUser = { id: string; email: string };
+
+/**
+ * The signed-in user, or a redirect to /login.
+ * getClaims() verifies the JWT signature, so a forged cookie is rejected.
+ * Call it close to the data: layouts, pages, route handlers and server actions.
+ */
+export async function requireUser(): Promise<CurrentUser> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims) redirect("/login");
+  return { id: claims.sub, email: claims.email ?? "" };
+}
