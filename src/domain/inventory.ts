@@ -21,7 +21,8 @@ const Z_BY_SERVICE_LEVEL: Record<number, number> = {
 export function zScore(serviceLevel: number): number {
   const z = Z_BY_SERVICE_LEVEL[serviceLevel];
   if (z === undefined) {
-    throw new Error(`Unsupported service level ${serviceLevel}. Use one of: 0.9, 0.95, 0.975, 0.98, 0.99.`);
+    const supported = Object.keys(Z_BY_SERVICE_LEVEL).join(", ");
+    throw new Error(`Unsupported service level ${serviceLevel}. Use one of: ${supported}.`);
   }
   return z;
 }
