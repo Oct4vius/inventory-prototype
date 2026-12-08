@@ -1,6 +1,6 @@
 import { BUSINESS_RULES } from "@/config/business-rules";
 import type { TablesInsert } from "@/lib/database.types";
-import { daysBetween } from "./dates";
+import { addDays, daysBetween } from "./dates";
 import type { SeedData } from "./generate";
 
 /**
@@ -200,6 +200,18 @@ export function dailyUnitsBySku(data: SeedData, asOf: string, days: number): Map
     if (index >= 0 && index < days) daily.get(row.sku)![index] += row.units;
   }
   return daily;
+}
+
+/** Revenue of the last 365 days per SKU (units x list price), the basis of ABC classes. */
+export function revenueBySku(data: SeedData, asOf: string): Map<string, number> {
+  const price = new Map(data.products.map((p) => [p.sku, p.unit_price]));
+  const from = addDays(asOf, -365);
+  const revenue = new Map<string, number>();
+  for (const row of data.salesDaily) {
+    if (row.sale_date < from || row.sale_date >= asOf) continue;
+    revenue.set(row.sku, (revenue.get(row.sku) ?? 0) + row.units * price.get(row.sku)!);
+  }
+  return revenue;
 }
 
 /** Judges every product from the generated rows only, the way the app will. */

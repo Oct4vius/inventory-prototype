@@ -5,6 +5,7 @@ import {
   dailyUnitsBySku,
   forecastDemand,
   optionCost,
+  revenueBySku,
   supplierDelayStats,
   type ProductAssessment,
 } from "./app-formulas";
@@ -26,18 +27,6 @@ const plantedIn = (...scenarios: ScenarioId[]) =>
   Object.keys(PLANTED).filter((sku) => scenarios.includes(PLANTED[sku].scenario));
 const isFlagged = (a: ProductAssessment) => a.gapDays > 0 || a.cashTiedUpUsd > 0 || a.hasLatePo;
 const openPOsOf = (sku: string) => data.purchaseOrders.filter((po) => po.sku === sku && po.status === "open");
-
-/** Revenue of the last 365 days per SKU. */
-function revenueBySku(seed: SeedData, asOf: string): Map<string, number> {
-  const price = new Map(seed.products.map((p) => [p.sku, p.unit_price]));
-  const from = addDays(asOf, -365);
-  const revenue = new Map<string, number>();
-  for (const row of seed.salesDaily) {
-    if (row.sale_date < from) continue;
-    revenue.set(row.sku, (revenue.get(row.sku) ?? 0) + row.units * price.get(row.sku)!);
-  }
-  return revenue;
-}
 
 /** A class = products making up the first 80% of revenue. */
 function aClassSkus(seed: SeedData, asOf: string): Set<string> {
@@ -74,6 +63,13 @@ describe("determinism", () => {
       expect(po.status).toBe(data.purchaseOrders[i].status);
     });
     expect(later.salesDaily.every((row) => row.sale_date < LATER_AS_OF)).toBe(true);
+  }, 30_000);
+
+  it("in another season the same products are flagged", () => {
+    const summer = "2027-06-15";
+    const flagged = (seed: SeedData, asOf: string) =>
+      assessAll(seed, asOf, HISTORY_DAYS).filter(isFlagged).map((a) => a.sku);
+    expect(flagged(generate({ asOf: summer, seed: SEED }), summer)).toEqual(flagged(data, AS_OF));
   }, 30_000);
 });
 
