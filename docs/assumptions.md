@@ -53,3 +53,6 @@ Decisions taken where the brief left room. Each one favours the operations lead 
   "Not needed: no recent demand" instead of suggesting a zero-unit order.
 - **The next delivery ends a stock-out gap whatever its size** (prototype simplification): a small PO that
   arrives first is treated as restocking the product.
+- **Purchase cost compares suppliers on the same quantity** (the largest order among the options). A slower
+  supplier must order more units to cover its longer lead time; pricing each on its own quantity would make it
+  look dearer for the wrong reason. Each option still shows its own order quantity and cost.

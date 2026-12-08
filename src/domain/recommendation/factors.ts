@@ -1,11 +1,16 @@
 import type { SupplierCostFactor } from "../contracts";
 
-/** What the order itself costs: order quantity × the supplier's unit cost. */
+/**
+ * What buying costs, priced on the same quantity for every supplier (comparisonQty)
+ * so a bigger order from a slower supplier does not look dearer than it is.
+ */
 export const purchaseCostFactor: SupplierCostFactor = {
   key: "purchase-cost",
   label: "Purchase cost",
-  explanation: "Order quantity × the supplier's quoted unit cost.",
-  costUsd: (option) => option.orderQty * option.unitCost,
+  explanation:
+    "The supplier's quoted unit cost × the same quantity for every supplier (the largest order among them), " +
+    "so suppliers are compared on price, not on how much each one needs you to order.",
+  costUsd: (option) => option.comparisonQty * option.unitCost,
 };
 
 /**

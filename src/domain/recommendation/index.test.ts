@@ -40,7 +40,7 @@ describe("recommendReorder", () => {
     expect(rec.reasoning).toEqual([
       "Reorder now: 100 units on hand and on order, below the reorder point of 150.",
       "Order 1,000 units from Beta Ltd ($3,500): 240 units of demand over 24 days (10-day lead time + 14-day review) + 50 safety stock − 100 on hand − 0 on order. Rounded up from 190 to the minimum order of 1,000.",
-      "Acme Corp is $500 cheaper to buy but arrives 50 days later, costing ~$3,000 more in lost margin.",
+      "Acme Corp is $500 cheaper for the same quantity but arrives 50 days later, costing ~$3,000 more in lost margin.",
       "Beta Ltd has too little delivery history (0 received POs): assuming 85% on time with ±3 days lead-time variability.",
     ]);
   });
@@ -77,6 +77,27 @@ describe("recommendReorder", () => {
     ]);
   });
 
+  it("prices every supplier on the same quantity, so a bigger order does not look dearer", () => {
+    // Same MOQ (100). Beta: 10 days -> orders 10 × 24 + 50 − 100 = 190. Acme: 60 days -> 10 × 74 + 50 − 100 = 690.
+    // Both are priced on 690 units: Beta 690 × $3.50 = $2,415; Acme 690 × $3 = $2,070 (cheaper, as its price is).
+    // Acme still loses: 500 units short × $6 = $3,000 lost margin -> $5,070 vs $2,415.
+    const ctx = makeContext({
+      onHand: 100,
+      options: [
+        makeOption({ supplierCode: "ACME", unitCost: 3, leadTimeDays: 60, moq: 100 }),
+        makeOption({ supplierCode: "BETA", unitCost: 3.5, leadTimeDays: 10, moq: 100 }),
+      ],
+    });
+    const rec = recommendReorder(ctx, BUSINESS_RULES);
+    expect(rec.options.map((o) => [o.supplierCode, o.orderQty, o.comparisonQty, o.orderCostUsd, o.totalCostUsd])).toEqual([
+      ["BETA", 190, 690, 665, 2415],
+      ["ACME", 690, 690, 2070, 5070],
+    ]);
+    expect(rec.reasoning[2]).toBe(
+      "Acme Corp is $345 cheaper for the same quantity but arrives 50 days later, costing ~$3,000 more in lost margin.",
+    );
+  });
+
   it("does not count an open PO that lands after the new order", () => {
     const ctx = makeContext({
       onHand: 100,
@@ -101,7 +122,7 @@ describe("recommendReorder", () => {
     const rec = recommendReorder(ctx, BUSINESS_RULES);
     expect(rec.chosen?.supplierCode).toBe("ACME");
     expect(rec.reasoning[2]).toBe(
-      "Beta Ltd costs $1,000 more to buy and arrives 5 days sooner, saving only ~$300 in lost margin.",
+      "Beta Ltd costs $1,000 more for the same quantity and arrives 5 days sooner, saving only ~$300 in lost margin.",
     );
   });
 

@@ -13,7 +13,7 @@ import { reorderPoint, safetyStock, unitsOnOrder, zScore } from "../inventory";
 import type { IsoDate, ProductSupplierOption } from "../model";
 import { estimatedArrival } from "../stockout";
 import { effectiveLeadTimeDays, reliabilityFor, supplierName } from "../supplier";
-import { lostMarginFactor, SUPPLIER_FACTORS } from "./factors";
+import { lostMarginFactor, purchaseCostFactor, SUPPLIER_FACTORS } from "./factors";
 
 /** Planning figures for one supplier option that the draft does not carry. */
 type OptionPlan = {
@@ -66,6 +66,7 @@ function unitsAvailableBy(date: IsoDate, ctx: ProductContext, rules: BusinessRul
 /**
  * One supplier option before scoring. orderQty = rawQty rounded up to the MOQ (0 if nothing needed).
  * unitsShortBeforeArrival = max(0, d·LT − units available by the arrival date).
+ * comparisonQty is set afterwards, once every option's orderQty is known.
  */
 function draftOption(
   option: ProductSupplierOption,
@@ -73,7 +74,7 @@ function draftOption(
   plan: OptionPlan,
   ctx: ProductContext,
   rules: BusinessRules,
-): SupplierOptionDraft {
+): Omit<SupplierOptionDraft, "comparisonQty"> {
   const orderQty = plan.rawQty > 0 ? Math.max(plan.rawQty, option.moq) : 0;
   const expectedArrival = addDays(ctx.asOf, plan.leadTimeDays);
   const demandBeforeArrival = ctx.demand.dailyUnits * plan.leadTimeDays;
@@ -162,23 +163,25 @@ function quantitySentence(
   return sentence;
 }
 
-function lostMarginUsd(option: SupplierOptionEvaluation): number {
-  return option.costs.find((line) => line.factorKey === lostMarginFactor.key)?.usd ?? 0;
+/** The dollars one cost factor assigned to an option (0 if that factor is not in use). */
+function costLineUsd(option: SupplierOptionEvaluation, factorKey: string): number {
+  return option.costs.find((line) => line.factorKey === factorKey)?.usd ?? 0;
 }
 
-/** e.g. "Acme Corp is $1,150 cheaper to buy but arrives 58 days later, costing ~$9,800 more in lost margin." */
+/** e.g. "Acme Corp is $1,150 cheaper for the same quantity but arrives 58 days later, costing ~$9,800 more in lost margin." */
 function tradeOffSentence(
   other: SupplierOptionEvaluation,
   chosen: SupplierOptionEvaluation,
   ctx: ProductContext,
 ): string {
-  const buyDiff = other.orderCostUsd - chosen.orderCostUsd;
+  // Purchase costs compare on the same quantity (comparisonQty), so the difference is about price.
+  const buyDiff = costLineUsd(other, purchaseCostFactor.key) - costLineUsd(chosen, purchaseCostFactor.key);
   const dayDiff = daysBetween(chosen.expectedArrival, other.expectedArrival);
-  const marginDiff = lostMarginUsd(other) - lostMarginUsd(chosen);
+  const marginDiff = costLineUsd(other, lostMarginFactor.key) - costLineUsd(chosen, lostMarginFactor.key);
 
-  let buy = "costs the same to buy";
-  if (buyDiff < 0) buy = `is ${formatUsd(-buyDiff)} cheaper to buy`;
-  if (buyDiff > 0) buy = `costs ${formatUsd(buyDiff)} more to buy`;
+  let buy = "costs the same for the same quantity";
+  if (buyDiff < 0) buy = `is ${formatUsd(-buyDiff)} cheaper for the same quantity`;
+  if (buyDiff > 0) buy = `costs ${formatUsd(buyDiff)} more for the same quantity`;
 
   let arrival = "arrives the same day";
   if (dayDiff > 0) arrival = `arrives ${formatDayCount(dayDiff)} later`;
@@ -204,7 +207,8 @@ function thinHistorySentence(chosen: SupplierOptionEvaluation, ctx: ProductConte
  * Reorder quantity and supplier for one product.
  * Per supplier: LT = quoted + average delay; SS = z·√(LT·σd² + d²·σLT²);
  * qty = ceil(d·(LT + review) + SS − on hand − on order), at least the MOQ (0 if nothing needed).
- * Each option is scored in dollars by the cost factors (purchase cost + expected lost margin);
+ * Each option is scored in dollars by the cost factors (purchase cost on a common quantity
+ * + expected lost margin);
  * the lowest total wins. needsReorder = demand > 0 and on hand + on order ≤ the winner's ROP.
  */
 export function recommendReorder(
@@ -213,13 +217,18 @@ export function recommendReorder(
   factors: SupplierCostFactor[] = SUPPLIER_FACTORS,
 ): ReorderRecommendation {
   const onOrder = unitsOnOrder(ctx.openPOs);
-  const candidates: Candidate[] = ctx.options
-    .map((option) => {
-      const reliability = reliabilityFor(ctx, option.supplierCode, rules);
-      const plan = planOption(option, reliability, ctx, rules, onOrder);
-      const draft = draftOption(option, reliability, plan, ctx, rules);
-      return { plan, evaluation: scoreOption(draft, ctx, rules, factors) };
-    })
+  const drafted = ctx.options.map((option) => {
+    const reliability = reliabilityFor(ctx, option.supplierCode, rules);
+    const plan = planOption(option, reliability, ctx, rules, onOrder);
+    return { plan, draft: draftOption(option, reliability, plan, ctx, rules) };
+  });
+  // Every option is priced on the same quantity: the largest order among them.
+  const comparisonQty = Math.max(0, ...drafted.map(({ draft }) => draft.orderQty));
+  const candidates: Candidate[] = drafted
+    .map(({ plan, draft }) => ({
+      plan,
+      evaluation: scoreOption({ ...draft, comparisonQty }, ctx, rules, factors),
+    }))
     .sort(compareCandidates);
 
   if (candidates.length === 0) {

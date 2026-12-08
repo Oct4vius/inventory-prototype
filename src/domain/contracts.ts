@@ -111,7 +111,13 @@ export type SupplierOptionDraft = {
   leadTimeDays: number;
   /** Order quantity for this supplier, rounded up to its MOQ. */
   orderQty: number;
+  /** What this order costs: orderQty × unitCost. */
   orderCostUsd: number;
+  /**
+   * The same quantity for every option (the largest orderQty among them), so purchase costs
+   * compare like for like: a slower supplier orders more units, which must not make it look dearer.
+   */
+  comparisonQty: number;
   /** as_of + lead time + the supplier's average delay. */
   expectedArrival: IsoDate;
   reliability: SupplierReliability;

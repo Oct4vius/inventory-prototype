@@ -11,6 +11,7 @@ const draft: SupplierOptionDraft = {
   leadTimeDays: 30,
   orderQty: 400,
   orderCostUsd: 1400,
+  comparisonQty: 600,
   expectedArrival: "2027-01-07",
   reliability: makeReliability(),
   unitsShortBeforeArrival: 50,
@@ -25,8 +26,9 @@ describe("SUPPLIER_FACTORS", () => {
 });
 
 describe("purchaseCostFactor", () => {
-  it("is order quantity × the supplier's unit cost", () => {
-    expect(purchaseCostFactor.costUsd(draft, makeContext(), BUSINESS_RULES)).toBe(1400);
+  it("is the common comparison quantity × the supplier's unit cost", () => {
+    // 600 × $3.50, not the option's own order of 400 units.
+    expect(purchaseCostFactor.costUsd(draft, makeContext(), BUSINESS_RULES)).toBe(2100);
   });
 });
 
