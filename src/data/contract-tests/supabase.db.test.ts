@@ -17,7 +17,9 @@ import { describeSupplierReaderContract } from "./supplier-reader.contract";
 
 /**
  * The same contract suites as fakes.test.ts, against the real database and the seeded data.
- * Opt-in: RUN_DB_TESTS=1 npm test (needs the local stack, the seed and .env.local).
+ * Opt-in (needs the local stack, the seed and .env.local):
+ *   bash:       RUN_DB_TESTS=1 npm test
+ *   PowerShell: $env:RUN_DB_TESTS='1'; npm test
  * Signs in as the seed user with the publishable key: a real user session, so RLS applies.
  */
 describe.skipIf(process.env.RUN_DB_TESTS !== "1")("Supabase readers on the seeded database", () => {
