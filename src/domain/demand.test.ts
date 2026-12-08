@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { BUSINESS_RULES } from "@/config/business-rules";
+import { addDays } from "./dates";
+import { estimateDemand } from "./demand";
+import type { DemandStats } from "./model";
+
+const AS_OF = "2026-12-08";
+
+function stats(overrides: Partial<DemandStats> = {}): DemandStats {
+  return {
+    sku: "SKU-1",
+    units28d: 280, // 10 / day
+    units90d: 720, // 8 / day
+    unitsPrev90d: 720, // flat trend
+    units365d: 2900,
+    webUnits365d: 900,
+    dailySd90d: 3,
+    firstSaleDate: "2025-01-01",
+    ...overrides,
+  };
+}
+
+describe("estimateDemand", () => {
+  it("blends the 28- and 90-day averages 60/40 with a flat trend", () => {
+    const d = estimateDemand(stats(), AS_OF, BUSINESS_RULES);
+    // 0.6 * 10 + 0.4 * 8 = 9.2
+    expect(d.dailyUnits).toBeCloseTo(9.2);
+    expect(d.trendFactor).toBe(1);
+    expect(d.dailySd).toBe(3);
+    expect(d.isNewProduct).toBe(false);
+  });
+
+  it("applies the trend factor: 720 / 600 = 1.2", () => {
+    const d = estimateDemand(stats({ unitsPrev90d: 600 }), AS_OF, BUSINESS_RULES);
+    expect(d.trendFactor).toBeCloseTo(1.2);
+    expect(d.dailyUnits).toBeCloseTo(9.2 * 1.2);
+  });
+
+  it("clamps a strong growth trend to 1.3", () => {
+    const d = estimateDemand(stats({ unitsPrev90d: 360 }), AS_OF, BUSINESS_RULES);
+    expect(d.trendFactor).toBe(1.3);
+    expect(d.dailyUnits).toBeCloseTo(9.2 * 1.3);
+  });
+
+  it("clamps a steep decline to 0.7", () => {
+    const d = estimateDemand(stats({ unitsPrev90d: 1440 }), AS_OF, BUSINESS_RULES);
+    expect(d.trendFactor).toBe(0.7);
+  });
+
+  it("ignores the trend with under 180 days of history", () => {
+    const d = estimateDemand(
+      stats({ firstSaleDate: addDays(AS_OF, -179), unitsPrev90d: 100 }),
+      AS_OF,
+      BUSINESS_RULES,
+    );
+    expect(d.historyDays).toBe(179);
+    expect(d.trendFactor).toBe(1);
+  });
+
+  it("uses the trend from exactly 180 days of history", () => {
+    const d = estimateDemand(
+      stats({ firstSaleDate: addDays(AS_OF, -180), unitsPrev90d: 600 }),
+      AS_OF,
+      BUSINESS_RULES,
+    );
+    expect(d.trendFactor).toBeCloseTo(1.2);
+  });
+
+  it("ignores the trend when there were no sales in the previous 90 days", () => {
+    const d = estimateDemand(stats({ unitsPrev90d: 0 }), AS_OF, BUSINESS_RULES);
+    expect(d.trendFactor).toBe(1);
+  });
+
+  it("averages a new product over the days it has existed", () => {
+    // 14 days of history: 70 units -> 5 / day in both windows.
+    const d = estimateDemand(
+      stats({ firstSaleDate: addDays(AS_OF, -14), units28d: 70, units90d: 70, unitsPrev90d: 0 }),
+      AS_OF,
+      BUSINESS_RULES,
+    );
+    expect(d.historyDays).toBe(14);
+    expect(d.dailyUnits).toBeCloseTo(5);
+    expect(d.isNewProduct).toBe(true);
+  });
+
+  it("is not new from 28 days of history", () => {
+    const d = estimateDemand(stats({ firstSaleDate: addDays(AS_OF, -28) }), AS_OF, BUSINESS_RULES);
+    expect(d.isNewProduct).toBe(false);
+  });
+
+  it("returns zero demand for a product that never sold", () => {
+    const d = estimateDemand(
+      stats({ firstSaleDate: null, units28d: 0, units90d: 0, unitsPrev90d: 0, dailySd90d: 0 }),
+      AS_OF,
+      BUSINESS_RULES,
+    );
+    expect(d).toEqual({
+      dailyUnits: 0,
+      dailySd: 0,
+      trendFactor: 1,
+      historyDays: 0,
+      isNewProduct: true,
+    });
+  });
+
+  it("returns zero demand for an old product with no recent sales", () => {
+    const d = estimateDemand(
+      stats({ units28d: 0, units90d: 0, unitsPrev90d: 300 }),
+      AS_OF,
+      BUSINESS_RULES,
+    );
+    expect(d.dailyUnits).toBe(0);
+    expect(d.isNewProduct).toBe(false);
+  });
+
+  it("reads the window weights from the rules", () => {
+    const rules = { ...BUSINESS_RULES, demand: { ...BUSINESS_RULES.demand, shortWindowWeight: 1 } };
+    expect(estimateDemand(stats(), AS_OF, rules).dailyUnits).toBeCloseTo(10);
+  });
+});
