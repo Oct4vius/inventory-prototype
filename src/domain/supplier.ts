@@ -46,7 +46,12 @@ export function reliabilityFor(
   return ctx.reliability[supplierCode] ?? defaultReliability(supplierCode, 0, rules);
 }
 
-/** Lead time to plan with: quoted lead time + the supplier's average delay, in whole days. */
+/** Supplier display name for sentences, falling back to its code. */
+export function supplierName(ctx: ProductContext, supplierCode: string): string {
+  return ctx.supplierNames[supplierCode] ?? supplierCode;
+}
+
+/** Lead time to plan with:quoted lead time + the supplier's average delay, in whole days. */
 export function effectiveLeadTimeDays(
   option: ProductSupplierOption,
   reliability: SupplierReliability,

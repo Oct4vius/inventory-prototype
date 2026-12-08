@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { BUSINESS_RULES } from "@/config/business-rules";
 import type { SupplierPoStats } from "./model";
-import { effectiveLeadTimeDays, reliabilityFor, supplierReliability } from "./supplier";
+import {
+  effectiveLeadTimeDays,
+  reliabilityFor,
+  supplierName,
+  supplierReliability,
+} from "./supplier";
 import { makeContext, makeOption, makeReliability } from "./test-helpers";
 
 function poStats(overrides: Partial<SupplierPoStats> = {}): SupplierPoStats {
@@ -73,6 +78,14 @@ describe("reliabilityFor", () => {
       basedOnPOs: 0,
       isDefault: true,
     });
+  });
+});
+
+describe("supplierName", () => {
+  it("returns the display name, or the code when unknown", () => {
+    const ctx = makeContext();
+    expect(supplierName(ctx, "ACME")).toBe("Acme Corp");
+    expect(supplierName(ctx, "ZETA")).toBe("ZETA");
   });
 });
 

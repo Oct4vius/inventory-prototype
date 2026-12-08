@@ -1,5 +1,5 @@
 import type { DemandEstimate, ProductContext, SupplierReliability } from "./contracts";
-import type { OpenPurchaseOrder, ProductSupplierOption } from "./model";
+import type { OpenPurchaseOrder, Product, ProductSupplierOption } from "./model";
 
 /**
  * Small builders for domain tests: sensible defaults, override only what the test is about.
@@ -13,6 +13,10 @@ export const SUPPLIER_NAMES: Record<string, string> = {
   ACME: "Acme Corp",
   BETA: "Beta Ltd",
 };
+
+export function makeProduct(overrides: Partial<Product> = {}): Product {
+  return { sku: "SKU-1", name: "Widget", category: "Home", unitCost: 4, unitPrice: 10, ...overrides };
+}
 
 export function makeOption(overrides: Partial<ProductSupplierOption> = {}): ProductSupplierOption {
   return { sku: "SKU-1", supplierCode: "ACME", unitCost: 4, moq: 100, leadTimeDays: 20, ...overrides };
@@ -52,7 +56,7 @@ export function makeContext(overrides: ContextOverrides = {}): ProductContext {
   const { demand, onHand = 1000, ...rest } = overrides;
   return {
     asOf: AS_OF,
-    product: { sku: "SKU-1", name: "Widget", category: "Home", unitCost: 4, unitPrice: 10 },
+    product: makeProduct(),
     demand: {
       dailyUnits: 10,
       dailySd: 0,
