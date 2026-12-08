@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPublicEnv } from "@/lib/env";
@@ -12,6 +13,9 @@ import type { Database } from "@/lib/database.types";
 export async function createClient() {
   const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY } = getPublicEnv();
   const cookieStore = await cookies();
+  // The Supabase client reads the clock (token expiry), so it must run per request,
+  // never in a prerender (Cache Components). io() is a no-op during a real request.
+  await io();
 
   return createServerClient<Database>(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
