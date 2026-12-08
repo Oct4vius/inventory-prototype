@@ -1,5 +1,6 @@
 import type { TablesInsert } from "@/lib/database.types";
-import { addDays, dayOfYear } from "./dates";
+import { addDays } from "@/domain/dates";
+import { dayOfYear } from "./dates";
 import type { DemandProfile, ProductPlan } from "./products";
 import { createRng, subSeed } from "./rng";
 

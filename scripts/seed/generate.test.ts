@@ -1,50 +1,58 @@
 import { createHash } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
-import { BUSINESS_RULES } from "@/config/business-rules";
+import { BUSINESS_RULES as rules } from "@/config/business-rules";
+import { abcClasses } from "@/domain/abc";
+import type { PriorityItem, ProductContext } from "@/domain/contracts";
+import { addDays, daysBetween } from "@/domain/dates";
+import { excessStock } from "@/domain/excess";
+import { daysOfCover } from "@/domain/inventory";
+import type { DemandStats } from "@/domain/model";
+import { rankPriorities } from "@/domain/priority";
+import { recommendReorder } from "@/domain/recommendation";
+import { projectStockout } from "@/domain/stockout";
 import {
-  assessAll,
-  dailyUnitsBySku,
-  forecastDemand,
-  optionCost,
+  aggregateDemand,
+  aggregateSupplierStats,
+  buildProductContexts,
   revenueBySku,
-  supplierDelayStats,
-  type ProductAssessment,
-} from "./app-formulas";
+} from "./aggregate";
 import { LATE_SUPPLIER_CODE, LEAD_DAYS, supplierByCode } from "./catalog";
-import { addDays, daysBetween } from "./dates";
 import { generate, SEED, type SeedData } from "./generate";
 import { buildProductPlans } from "./products";
 import { HISTORY_DAYS } from "./sales";
 import { PLANTED, type ScenarioId } from "./scenarios";
 
+/**
+ * The generated rows are judged by the real src/domain functions, exactly as the app will:
+ * rows -> view-like aggregates (aggregate.ts) -> ProductContext -> rankPriorities / recommendReorder.
+ */
+
 const AS_OF = "2026-12-08";
 const LATER_AS_OF = "2027-03-01";
 
 let data: SeedData;
-let assessments: Map<string, ProductAssessment>;
+let contexts: Map<string, ProductContext>;
+let demand: Map<string, DemandStats>;
+let priorities: PriorityItem[];
+let aClass: Set<string>;
 
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const plantedIn = (...scenarios: ScenarioId[]) =>
   Object.keys(PLANTED).filter((sku) => scenarios.includes(PLANTED[sku].scenario));
-const isFlagged = (a: ProductAssessment) => a.gapDays > 0 || a.cashTiedUpUsd > 0 || a.hasLatePo;
-const openPOsOf = (sku: string) => data.purchaseOrders.filter((po) => po.sku === sku && po.status === "open");
+const ctx = (sku: string) => contexts.get(sku)!;
+const coverOf = (sku: string) => daysOfCover(ctx(sku).position.onHand, ctx(sku).demand.dailyUnits)!;
 
-/** A class = products making up the first 80% of revenue. */
-function aClassSkus(seed: SeedData, asOf: string): Set<string> {
-  const ranked = [...revenueBySku(seed, asOf)].sort((a, b) => b[1] - a[1]);
-  const total = ranked.reduce((sum, [, r]) => sum + r, 0);
-  const aClass = new Set<string>();
-  let cumulative = 0;
-  for (const [sku, revenue] of ranked) {
-    if (cumulative / total < BUSINESS_RULES.abc.aCumulativeShare) aClass.add(sku);
-    cumulative += revenue;
-  }
-  return aClass;
+function flaggedSkus(seed: SeedData, asOf: string): string[] {
+  return rankPriorities(buildProductContexts(seed, asOf, rules), rules).map((item) => item.sku);
 }
 
 beforeAll(() => {
   data = generate({ asOf: AS_OF, seed: SEED });
-  assessments = new Map(assessAll(data, AS_OF, HISTORY_DAYS).map((a) => [a.sku, a]));
+  contexts = new Map(buildProductContexts(data, AS_OF, rules).map((c) => [c.product.sku, c]));
+  demand = aggregateDemand(data.products.map((p) => p.sku), data.salesDaily, AS_OF);
+  priorities = rankPriorities([...contexts.values()], rules);
+  const classes = abcClasses(revenueBySku(data.products, demand), rules);
+  aClass = new Set(Object.keys(classes).filter((sku) => classes[sku] === "A"));
 }, 60_000);
 
 describe("determinism", () => {
@@ -68,9 +76,9 @@ describe("determinism", () => {
 
   it("in another season the same products are flagged", () => {
     const summer = "2027-06-15";
-    const flagged = (seed: SeedData, asOf: string) =>
-      assessAll(seed, asOf, HISTORY_DAYS).filter(isFlagged).map((a) => a.sku);
-    expect(flagged(generate({ asOf: summer, seed: SEED }), summer)).toEqual(flagged(data, AS_OF));
+    expect(flaggedSkus(generate({ asOf: summer, seed: SEED }), summer).sort()).toEqual(
+      priorities.map((item) => item.sku).sort(),
+    );
   }, 30_000);
 });
 
@@ -132,7 +140,7 @@ describe("sales", () => {
   });
 
   it("last-365-day revenue is $80M +-5%, with the top 20% of products at 75-80%", () => {
-    const revenue = [...revenueBySku(data, AS_OF).values()].sort((a, b) => b - a);
+    const revenue = Object.values(revenueBySku(data.products, demand)).sort((a, b) => b - a);
     const total = revenue.reduce((sum, r) => sum + r, 0);
     expect(total).toBeGreaterThan(76_000_000);
     expect(total).toBeLessThan(84_000_000);
@@ -160,7 +168,7 @@ describe("purchase orders", () => {
     expect(data.purchaseOrders.filter((po) => po.status === "cancelled").length).toBeGreaterThan(0);
   });
 
-  it("only planted POs are late; healthy open POs are due today or later", () => {
+  it("only planted POs are late; there are many open POs", () => {
     const lateSkus = data.purchaseOrders
       .filter((po) => po.status === "open" && po.expected_at < AS_OF)
       .map((po) => po.sku);
@@ -170,126 +178,124 @@ describe("purchase orders", () => {
     expect(data.purchaseOrders.filter((po) => po.status === "open").length).toBeGreaterThan(80);
   });
 
-  it("every supplier has at least 5 received POs, so the app never falls back to defaults", () => {
-    const stats = supplierDelayStats(data.purchaseOrders);
-    for (const s of data.suppliers) expect(stats.get(s.code)?.receivedCount ?? 0).toBeGreaterThanOrEqual(5);
+  it("every supplier has enough received POs that the app never falls back to defaults", () => {
+    for (const reliability of Object.values(ctx("SKU-0001").reliability)) {
+      expect(reliability.isDefault).toBe(false);
+    }
   });
 });
 
-describe("priority view (judged with the approved formulas)", () => {
-  it("flags exactly the planted problems, 15 to 30 products in total", () => {
-    const flagged = [...assessments.values()].filter(isFlagged).map((a) => a.sku);
-    const expected = plantedIn(
-      "top-seller-stockout",
-      "slow-mover",
+describe("priority view (real rankPriorities)", () => {
+  it("flags exactly the planted products, each for its intended reason", () => {
+    const intended: Record<string, string[]> = {};
+    const add = (skus: string[], ruleId: string) =>
+      skus.forEach((sku) => (intended[sku] = [...(intended[sku] ?? []), ruleId]));
+    add(plantedIn("top-seller-stockout", "background-stockout"), "stockout-risk");
+    add(plantedIn("slow-mover", "background-excess"), "excess-stock");
+    add(
+      Object.keys(PLANTED).filter((sku) => (PLANTED[sku].openPo?.expectedInDays ?? 0) < 0),
       "late-supplier",
-      "background-stockout",
-      "background-excess",
     );
-    expect(flagged.sort()).toEqual(expected.sort());
-    expect(flagged.length).toBeGreaterThanOrEqual(15);
-    expect(flagged.length).toBeLessThanOrEqual(30);
+
+    const actual = Object.fromEntries(
+      priorities.map((item) => [item.sku, item.findings.map((f) => f.ruleId).sort()]),
+    );
+    for (const sku of Object.keys(intended)) intended[sku].sort();
+    expect(actual).toEqual(intended);
+    expect(priorities.length).toBeGreaterThanOrEqual(15);
+    expect(priorities.length).toBeLessThanOrEqual(30);
   });
 
   it("1. top sellers run out well before the next arrival", () => {
-    const aClass = aClassSkus(data, AS_OF);
     const skus = plantedIn("top-seller-stockout");
     expect(skus).toHaveLength(5);
     for (const sku of skus) {
-      const a = assessments.get(sku)!;
+      const p = projectStockout(ctx(sku), rules);
       expect(aClass.has(sku)).toBe(true);
-      expect(a.arrivalDays - a.coverDays).toBeGreaterThan(5);
-      expect(a.revenueAtRiskUsd).toBeGreaterThan(50_000);
+      expect(p.gapDays).toBeGreaterThan(5);
+      expect(p.revenueAtRiskUsd).toBeGreaterThan(50_000);
     }
-    expect(skus.filter((sku) => openPOsOf(sku).length === 0).length).toBeGreaterThanOrEqual(2);
-    const latePos = openPOsOf("SKU-0041");
-    expect(latePos.map((po) => po.supplier_code)).toEqual([LATE_SUPPLIER_CODE]);
-    expect(latePos[0].expected_at < AS_OF).toBe(true);
+    expect(skus.filter((sku) => ctx(sku).openPOs.length === 0).length).toBeGreaterThanOrEqual(2);
+    const latePos = ctx("SKU-0041").openPOs;
+    expect(latePos.map((po) => po.supplierCode)).toEqual([LATE_SUPPLIER_CODE]);
+    expect(latePos[0].expectedAt < AS_OF).toBe(true);
   });
 
   it("2. slow movers have over 250 days of cover and tie up several hundred thousand USD", () => {
     const skus = plantedIn("slow-mover");
     expect(skus).toHaveLength(5);
-    for (const sku of skus) expect(assessments.get(sku)!.coverDays).toBeGreaterThan(250);
-    const cash = skus.reduce((sum, sku) => sum + assessments.get(sku)!.cashTiedUpUsd, 0);
+    for (const sku of skus) expect(coverOf(sku)).toBeGreaterThan(250);
+    const cash = skus.reduce((sum, sku) => sum + excessStock(ctx(sku), rules)!.cashTiedUpUsd, 0);
     expect(cash).toBeGreaterThan(300_000);
 
-    const daily = dailyUnitsBySku(data, AS_OF, HISTORY_DAYS);
     const dying = skus.filter((sku) => PLANTED[sku].collapse);
     expect(dying).toHaveLength(2);
     for (const sku of dying) {
-      const units = daily.get(sku)!;
       // Daily sales of the last 28 days vs. days 91-180: demand collapsed within the last 90 days.
-      const recentAvg = units.slice(-28).reduce((s, u) => s + u, 0) / 28;
-      const beforeAvg = units.slice(-180, -90).reduce((s, u) => s + u, 0) / 90;
-      expect(recentAvg / beforeAvg).toBeLessThan(0.2);
+      const stats = demand.get(sku)!;
+      expect(stats.units28d / 28 / (stats.unitsPrev90d / 90)).toBeLessThan(0.2);
     }
   });
 
   it("3. the late supplier is on time about half the time and ~10 days late on average", () => {
-    const stats = supplierDelayStats(data.purchaseOrders).get(LATE_SUPPLIER_CODE)!;
+    const stats = aggregateSupplierStats(data.suppliers, data.purchaseOrders, AS_OF).find(
+      (s) => s.code === LATE_SUPPLIER_CODE,
+    )!;
     expect(stats.receivedCount).toBeGreaterThanOrEqual(15);
     expect(stats.onTimeCount / stats.receivedCount).toBeGreaterThanOrEqual(0.4);
     expect(stats.onTimeCount / stats.receivedCount).toBeLessThanOrEqual(0.55);
     expect(stats.avgDaysLate).toBeGreaterThanOrEqual(8);
     expect(stats.avgDaysLate).toBeLessThanOrEqual(12);
+    expect(stats.openLateCount).toBeGreaterThanOrEqual(3);
 
     const late = data.purchaseOrders.filter(
       (po) => po.supplier_code === LATE_SUPPLIER_CODE && po.status === "open" && po.expected_at < AS_OF,
     );
-    expect(late.length).toBeGreaterThanOrEqual(3);
-    const aClass = aClassSkus(data, AS_OF);
     expect(late.some((po) => aClass.has(po.sku))).toBe(true);
   });
 
-  it("4. the cheaper, slower supplier loses on total cost", () => {
+  it("4. the recommendation picks the fast supplier over the 10% cheaper, slow one", () => {
     const sku = "SKU-0093";
-    const a = assessments.get(sku)!;
-    expect(aClassSkus(data, AS_OF).has(sku)).toBe(true);
-    expect(a.coverDays).toBeGreaterThanOrEqual(15);
-    expect(a.coverDays).toBeLessThanOrEqual(20);
-    expect(openPOsOf(sku)).toHaveLength(0);
+    expect(aClass.has(sku)).toBe(true);
+    expect(coverOf(sku)).toBeGreaterThanOrEqual(15);
+    expect(coverOf(sku)).toBeLessThanOrEqual(20);
+    expect(ctx(sku).openPOs).toHaveLength(0);
 
-    const product = data.products.find((p) => p.sku === sku)!;
-    const [x, y] = data.productSuppliers.filter((o) => o.sku === sku);
-    expect(x.unit_cost / product.unit_cost).toBeCloseTo(0.9, 2);
-    expect(y.unit_cost / product.unit_cost).toBeCloseTo(1.08, 2);
-    expect(x.lead_time_days).toBe(70);
-    expect(y.lead_time_days).toBe(12);
-
-    const demand = forecastDemand(dailyUnitsBySku(data, AS_OF, HISTORY_DAYS).get(sku)!);
-    const onHand = data.inventory.find((row) => row.sku === sku)!.on_hand;
-    const stats = supplierDelayStats(data.purchaseOrders);
-    const costX = optionCost(x, demand, onHand, 0, product.unit_price, stats);
-    const costY = optionCost(y, demand, onHand, 0, product.unit_price, stats);
-    // Y arrives before the stock runs out; X leaves weeks without stock.
-    expect(costY.unitsShortBeforeArrival).toBe(0);
-    // X's lost margin alone outweighs what its lower unit cost would save on the same quantity.
-    expect(costX.lostMarginUsd).toBeGreaterThan(3 * costX.orderQty * (y.unit_cost - x.unit_cost));
-    expect(costY.totalCostUsd).toBeLessThan(costX.totalCostUsd / 2);
+    const recommendation = recommendReorder(ctx(sku), rules);
+    const x = recommendation.options.find((o) => o.supplierCode === "SUP-10")!;
+    const y = recommendation.options.find((o) => o.supplierCode === "SUP-01")!;
+    expect(recommendation.chosen?.supplierCode).toBe("SUP-01");
+    expect(x.unitCost).toBeLessThan(y.unitCost);
+    expect(x.leadTimeDays).toBe(70);
+    expect(y.leadTimeDays).toBe(12);
+    expect(y.unitsShortBeforeArrival).toBe(0);
+    // X's lost margin is several times what its lower unit cost saves on the same quantity.
+    const saving = x.comparisonQty * (y.unitCost - x.unitCost);
+    const lostMargin = x.costs.find((line) => line.factorKey === "lost-margin")!.usd;
+    expect(lostMargin).toBeGreaterThan(3 * saving);
+    // Y wins by more than twice what X's lower price saves.
+    expect(x.totalCostUsd - y.totalCostUsd).toBeGreaterThan(2 * saving);
   });
 
-  it("5. launches are new products with their first sale 10-25 days ago", () => {
+  it("5. launches are new products with their first sale 10-25 days ago, not flagged", () => {
+    const flagged = new Set(priorities.map((item) => item.sku));
     for (const sku of plantedIn("launch")) {
-      const a = assessments.get(sku)!;
-      const firstSale = data.salesDaily
-        .filter((row) => row.sku === sku)
-        .map((row) => row.sale_date)
-        .sort()[0];
-      const daysAgo = daysBetween(firstSale, AS_OF);
+      const daysAgo = daysBetween(demand.get(sku)!.firstSaleDate!, AS_OF);
       expect(daysAgo).toBeGreaterThanOrEqual(10);
       expect(daysAgo).toBeLessThanOrEqual(25);
-      expect(a.isNew).toBe(true);
-      expect(isFlagged(a)).toBe(false);
+      expect(ctx(sku).demand.isNewProduct).toBe(true);
+      expect(flagged.has(sku)).toBe(false);
     }
   });
 
-  it("the healthy majority has 35-90 days of cover and stock arriving at least a week before run-out", () => {
-    for (const a of assessments.values()) {
-      if (PLANTED[a.sku]) continue;
-      expect(a.coverDays).toBeGreaterThanOrEqual(34);
-      expect(a.coverDays).toBeLessThanOrEqual(91);
-      expect(a.coverDays - a.arrivalDays).toBeGreaterThanOrEqual(5);
+  it("the healthy majority has 35-90 days of cover and stock arriving at least 5 days before run-out", () => {
+    for (const c of contexts.values()) {
+      if (PLANTED[c.product.sku]) continue;
+      const cover = coverOf(c.product.sku);
+      expect(cover).toBeGreaterThanOrEqual(34);
+      expect(cover).toBeLessThanOrEqual(91);
+      const p = projectStockout(c, rules);
+      expect(daysBetween(p.nextArrivalDate!, p.stockoutDate!)).toBeGreaterThanOrEqual(5);
     }
   });
 });

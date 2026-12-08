@@ -1,6 +1,6 @@
 import type { TablesInsert } from "@/lib/database.types";
 import { roundTo, supplierByCode, type SupplierProfile } from "./catalog";
-import { addDays } from "./dates";
+import { addDays } from "@/domain/dates";
 import type { ProductPlan } from "./products";
 import { createRng, subSeed, type Rng } from "./rng";
 import { HISTORY_DAYS } from "./sales";
