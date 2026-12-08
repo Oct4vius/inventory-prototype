@@ -17,7 +17,7 @@ export type DemandForecast = {
   d: number;
   /** Days since the first sale (0 if never sold). */
   historyDays: number;
-  /** Std dev of daily units over the last 90 days (or since the first sale). */
+  /** Std dev of daily units over the long window (or since the first sale). */
   dailySd: number;
 };
 
@@ -32,15 +32,16 @@ export function forecastDemand(daily: number[]): DemandForecast {
 
   const { shortWindowDays, longWindowDays, shortWindowWeight, trendClamp } = rules.demand;
   const avgShort = sumDays(shortWindowDays, 1) / Math.min(shortWindowDays, historyDays);
-  const avgLong = sumDays(longWindowDays, 1) / Math.min(longWindowDays, historyDays);
-  const last90 = sumDays(90, 1);
-  const prev90 = sumDays(180, 91);
+  const lastLong = sumDays(longWindowDays, 1);
+  const avgLong = lastLong / Math.min(longWindowDays, historyDays);
+  // Trend: the long window vs. the one before it, so it needs two long windows of history.
+  const prevLong = sumDays(2 * longWindowDays, longWindowDays + 1);
   const trend =
-    historyDays < 180 || prev90 === 0
+    historyDays < 2 * longWindowDays || prevLong === 0
       ? 1
-      : Math.min(trendClamp.max, Math.max(trendClamp.min, last90 / prev90));
+      : Math.min(trendClamp.max, Math.max(trendClamp.min, lastLong / prevLong));
 
-  const recent = daily.slice(n - Math.min(90, historyDays));
+  const recent = daily.slice(n - Math.min(longWindowDays, historyDays));
   const mean = recent.reduce((sum, u) => sum + u, 0) / recent.length;
   const dailySd = Math.sqrt(recent.reduce((sum, u) => sum + (u - mean) ** 2, 0) / recent.length);
 

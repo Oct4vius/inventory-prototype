@@ -2,6 +2,7 @@
  * npm run seed: generates the dataset and replaces everything in the database the env points to.
  * Logs counts, revenue and timing only: never keys, passwords or emails.
  */
+import { formatUsd } from "@/lib/format";
 import { revenueBySku } from "./app-formulas";
 import { getSeedEnv } from "./env";
 import { generate, SEED } from "./generate";
@@ -27,7 +28,7 @@ async function main(): Promise<void> {
     inventory: data.inventory.length,
     purchase_orders: data.purchaseOrders.length,
   });
-  console.log(`Revenue, last 365 days: $${(revenue / 1e6).toFixed(2)}M`);
+  console.log(`Revenue, last 365 days: ${formatUsd(revenue)}`);
   console.log(`Test user ${user}. Done in ${((Date.now() - started) / 1000).toFixed(1)} s`);
 }
 

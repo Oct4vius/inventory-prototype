@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
+import { BUSINESS_RULES } from "@/config/business-rules";
 import {
   assessAll,
   dailyUnitsBySku,
@@ -35,7 +36,7 @@ function aClassSkus(seed: SeedData, asOf: string): Set<string> {
   const aClass = new Set<string>();
   let cumulative = 0;
   for (const [sku, revenue] of ranked) {
-    if (cumulative / total < 0.8) aClass.add(sku);
+    if (cumulative / total < BUSINESS_RULES.abc.aCumulativeShare) aClass.add(sku);
     cumulative += revenue;
   }
   return aClass;
