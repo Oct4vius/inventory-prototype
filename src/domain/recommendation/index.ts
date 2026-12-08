@@ -1,5 +1,5 @@
 import type { BusinessRules } from "@/config/business-rules";
-import { formatPercent, formatUnits, formatUsd } from "@/lib/format";
+import { formatDayCount, formatPercent, formatUnits, formatUsd } from "@/lib/format";
 import type {
   ProductContext,
   ReorderRecommendation,
@@ -8,7 +8,7 @@ import type {
   SupplierOptionEvaluation,
   SupplierReliability,
 } from "../contracts";
-import { addDays, daysBetween, formatDayCount } from "../dates";
+import { addDays, daysBetween } from "../dates";
 import { reorderPoint, safetyStock, unitsOnOrder, zScore } from "../inventory";
 import type { IsoDate, ProductSupplierOption } from "../model";
 import { estimatedArrival } from "../stockout";

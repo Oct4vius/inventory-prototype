@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, formatDayCount, maxDate } from "./dates";
+import { addDays, daysBetween, maxDate } from "./dates";
 
 describe("addDays", () => {
   it("adds days across a month and a year", () => {
@@ -35,10 +35,3 @@ describe("maxDate", () => {
   });
 });
 
-describe("formatDayCount", () => {
-  it("uses the singular for one day", () => {
-    expect(formatDayCount(1)).toBe("1 day");
-    expect(formatDayCount(19)).toBe("19 days");
-    expect(formatDayCount(0)).toBe("0 days");
-  });
-});

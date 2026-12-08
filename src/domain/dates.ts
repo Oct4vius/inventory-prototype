@@ -27,7 +27,3 @@ export function maxDate(a: IsoDate, b: IsoDate): IsoDate {
   return a > b ? a : b;
 }
 
-/** A whole number of days for sentences: "1 day", "19 days". */
-export function formatDayCount(days: number): string {
-  return `${days} ${days === 1 ? "day" : "days"}`;
-}

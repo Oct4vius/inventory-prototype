@@ -1,6 +1,5 @@
-import { formatDate, formatPercent } from "@/lib/format";
+import { formatDate, formatDayCount, formatPercent } from "@/lib/format";
 import type { PriorityRule } from "../contracts";
-import { formatDayCount } from "../dates";
 import { latePurchaseOrders } from "../late-orders";
 import { projectStockout } from "../stockout";
 import { reliabilityFor, supplierName } from "../supplier";

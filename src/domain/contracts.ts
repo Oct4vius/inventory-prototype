@@ -107,6 +107,7 @@ export type SupplierOptionDraft = {
   supplierCode: string;
   unitCost: number;
   moq: number;
+  /** Quoted lead time. The supplier's average delay is included in expectedArrival. */
   leadTimeDays: number;
   /** Order quantity for this supplier, rounded up to its MOQ. */
   orderQty: number;

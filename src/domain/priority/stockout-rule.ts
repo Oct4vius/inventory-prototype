@@ -1,6 +1,5 @@
-import { formatDate, formatDaysOfCover } from "@/lib/format";
+import { formatDate, formatDayCount, formatDaysOfCover } from "@/lib/format";
 import type { PriorityRule, ProductContext } from "../contracts";
-import { formatDayCount } from "../dates";
 import { daysOfCover } from "../inventory";
 import { projectStockout, type StockoutProjection } from "../stockout";
 import { supplierName } from "../supplier";

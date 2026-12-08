@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDaysOfCover, formatPercent, formatUnits, formatUsd } from "./format";
+import { formatDate, formatDayCount, formatDaysOfCover, formatPercent, formatUnits, formatUsd } from "./format";
 
 describe("formatUsd", () => {
   it("rounds to whole dollars with separators", () => {
@@ -42,5 +42,14 @@ describe("formatDaysOfCover", () => {
   });
   it("caps very large values", () => {
     expect(formatDaysOfCover(5000)).toBe("999+ days");
+  });
+});
+
+describe("formatDayCount", () => {
+  it("rounds and pluralises", () => {
+    expect(formatDayCount(1)).toBe("1 day");
+    expect(formatDayCount(19)).toBe("19 days");
+    expect(formatDayCount(0)).toBe("0 days");
+    expect(formatDayCount(2.45)).toBe("2 days");
   });
 });

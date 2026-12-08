@@ -51,7 +51,7 @@ export function supplierName(ctx: ProductContext, supplierCode: string): string 
   return ctx.supplierNames[supplierCode] ?? supplierCode;
 }
 
-/** Lead time to plan with:quoted lead time + the supplier's average delay, in whole days. */
+/** Lead time to plan with: quoted lead time + the supplier's average delay, in whole days. */
 export function effectiveLeadTimeDays(
   option: ProductSupplierOption,
   reliability: SupplierReliability,
