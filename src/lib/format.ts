@@ -50,10 +50,16 @@ export function formatDate(isoDate: string, options: { withYear?: boolean } = {}
   return (options.withYear ? dateWithYearFormat : dateFormat).format(date);
 }
 
+/** A number of days for sentences, rounded: "1 day", "19 days". */
+export function formatDayCount(days: number): string {
+  const rounded = Math.round(days);
+  return `${rounded} ${rounded === 1 ? "day" : "days"}`;
+}
+
 /** Days of cover for display. null means no demand, so stock never runs out. */
 export function formatDaysOfCover(days: number | null): string {
   if (days === null) return "No demand";
   if (days >= 999) return "999+ days";
-  const rounded = Math.floor(days);
-  return `${rounded} ${rounded === 1 ? "day" : "days"}`;
+  // Rounded down so cover is never overstated.
+  return formatDayCount(Math.floor(days));
 }

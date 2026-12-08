@@ -75,7 +75,7 @@ only at the composition root and injected from route handlers or server componen
   no value for a 4-day prototype, say so and keep it simple.
 
 ## Security
-- RLS is enabled on **every** table. Unauthenticated (`anon`) users get nothing.
+- RLS is enabled on **every** table. Unauthenticated (`anon`) users have no grants: every read is denied.
 - The app reads through the **user's session** (publishable key + user JWT). The secret key
   (`SUPABASE_SECRET_KEY`) is used **only** in `scripts/seed/`, never in `src/` and never on Vercel.
 - Secrets live only in `.env.local` and Vercel env. Commit `.env.example` with placeholders. Never commit real keys.
@@ -90,7 +90,7 @@ only at the composition root and injected from route handlers or server componen
 - Every domain function gets Vitest tests, including edge cases: zero sales, new product, no stock, late PO,
   and supplier with no history.
 - Services are tested with in-memory fakes of the repository interfaces.
-- RLS tests: an unauthenticated request gets zero rows from every table.
+- RLS tests: an unauthenticated request gets permission denied on every table and view.
 - Eval: about 10 golden questions whose expected answers come from the deterministic functions.
 - GitHub Actions CI runs lint, typecheck and tests.
 - **Run the tests before saying something works.** Report failures with their output.

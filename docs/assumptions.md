@@ -49,3 +49,10 @@ Decisions taken where the brief left room. Each one favours the operations lead 
 - **Supplier choice:** lowest purchase cost + expected lost gross margin (units short before arrival × (price − cost)).
 - **Revenue vs margin:** the priority view ranks by revenue at risk (what ops and sales track); supplier choice uses
   lost margin because it is weighed against purchase cost, and revenue would overstate the value of speed.
+- **A product with no demand never "needs a reorder"**, even at zero stock: the recommendation says
+  "Not needed: no recent demand" instead of suggesting a zero-unit order.
+- **The next delivery ends a stock-out gap whatever its size** (prototype simplification): a small PO that
+  arrives first is treated as restocking the product.
+- **Purchase cost compares suppliers on the same quantity** (the largest order among the options). A slower
+  supplier must order more units to cover its longer lead time; pricing each on its own quantity would make it
+  look dearer for the wrong reason. Each option still shows its own order quantity and cost.

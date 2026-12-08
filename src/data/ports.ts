@@ -17,12 +17,13 @@ import type {
  */
 
 export interface ProductReader {
+  /** Ordered by sku. */
   list(): Promise<Product[]>;
   getBySku(sku: string): Promise<Product | null>;
 }
 
 export interface DemandReader {
-  /** One row per product, including products that never sold. */
+  /** One row per product, including products that never sold. Ordered by sku. */
   listStats(): Promise<DemandStats[]>;
   getStats(sku: string): Promise<DemandStats | null>;
   /** Oldest week first. */
@@ -30,6 +31,7 @@ export interface DemandReader {
 }
 
 export interface InventoryReader {
+  /** Ordered by sku. */
   listPositions(): Promise<InventoryPosition[]>;
   getPosition(sku: string): Promise<InventoryPosition | null>;
   /** Reference date for every calculation; null when there is no inventory data. */
@@ -37,9 +39,9 @@ export interface InventoryReader {
 }
 
 export interface SupplierReader {
-  /** All supplier options, or only those for one product. */
+  /** All supplier options, or only those for one product. Ordered by sku, then supplier code. */
   listOptions(sku?: string): Promise<ProductSupplierOption[]>;
-  /** One row per supplier, including suppliers without POs. */
+  /** One row per supplier, including suppliers without POs. Ordered by supplier code. */
   listPoStats(): Promise<SupplierPoStats[]>;
 }
 
