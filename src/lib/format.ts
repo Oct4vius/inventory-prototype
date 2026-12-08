@@ -1,0 +1,59 @@
+/**
+ * Shared display formatting. Every number on screen goes through these helpers,
+ * so money, units, dates and days of cover look the same everywhere.
+ * Pure functions: safe to use from domain sentences, UI and AI tool output.
+ */
+
+const LOCALE = "en-US";
+
+const usdFormat = new Intl.NumberFormat(LOCALE, {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+const usdCompactFormat = new Intl.NumberFormat(LOCALE, {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+const unitsFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+const percentFormat = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 0 });
+// Dates are calendar days: format in UTC so the day never shifts with the viewer's timezone.
+const dateFormat = new Intl.DateTimeFormat(LOCALE, { month: "short", day: "numeric", timeZone: "UTC" });
+const dateWithYearFormat = new Intl.DateTimeFormat(LOCALE, {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** $12,345 (or $12.3K with compact). */
+export function formatUsd(value: number, options: { compact?: boolean } = {}): string {
+  return (options.compact ? usdCompactFormat : usdFormat).format(value);
+}
+
+/** 1,234 units, rounded to whole units. */
+export function formatUnits(value: number): string {
+  return unitsFormat.format(value);
+}
+
+/** 0.82 -> "82%". */
+export function formatPercent(ratio: number): string {
+  return percentFormat.format(ratio);
+}
+
+/** "2026-12-21" -> "Dec 21" (or "Dec 21, 2026" with year). */
+export function formatDate(isoDate: string, options: { withYear?: boolean } = {}): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (options.withYear ? dateWithYearFormat : dateFormat).format(date);
+}
+
+/** Days of cover for display. null means no demand, so stock never runs out. */
+export function formatDaysOfCover(days: number | null): string {
+  if (days === null) return "No demand";
+  if (days >= 999) return "999+ days";
+  const rounded = Math.floor(days);
+  return `${rounded} ${rounded === 1 ? "day" : "days"}`;
+}

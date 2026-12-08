@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { formatDate, formatDaysOfCover, formatPercent, formatUnits, formatUsd } from "./format";
+
+describe("formatUsd", () => {
+  it("rounds to whole dollars with separators", () => {
+    expect(formatUsd(12345.67)).toBe("$12,346");
+  });
+  it("supports a compact form", () => {
+    expect(formatUsd(1_250_000, { compact: true })).toBe("$1.3M");
+  });
+  it("formats zero", () => {
+    expect(formatUsd(0)).toBe("$0");
+  });
+});
+
+describe("formatUnits", () => {
+  it("rounds to whole units with separators", () => {
+    expect(formatUnits(1234.4)).toBe("1,234");
+  });
+});
+
+describe("formatPercent", () => {
+  it("turns a ratio into a whole percentage", () => {
+    expect(formatPercent(0.824)).toBe("82%");
+  });
+});
+
+describe("formatDate", () => {
+  it("formats an ISO calendar date without timezone shift", () => {
+    expect(formatDate("2026-12-01")).toBe("Dec 1");
+    expect(formatDate("2026-01-01", { withYear: true })).toBe("Jan 1, 2026");
+  });
+});
+
+describe("formatDaysOfCover", () => {
+  it("shows whole days, rounded down so cover is never overstated", () => {
+    expect(formatDaysOfCover(12.9)).toBe("12 days");
+    expect(formatDaysOfCover(1)).toBe("1 day");
+  });
+  it("handles no demand", () => {
+    expect(formatDaysOfCover(null)).toBe("No demand");
+  });
+  it("caps very large values", () => {
+    expect(formatDaysOfCover(5000)).toBe("999+ days");
+  });
+});

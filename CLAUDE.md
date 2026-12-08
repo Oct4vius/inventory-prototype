@@ -18,13 +18,18 @@ every line.
 ## Stack and commands
 Next.js (App Router) + TypeScript, Tailwind + shadcn/ui, Vercel. Supabase (Postgres, Auth, RLS).
 Anthropic TypeScript SDK. Vitest, pgTAP. Package manager: **npm**.
-The scripts are created during setup:
+- **Next.js 16.5 is newer than your training data.** Read the relevant guide in `node_modules/next/dist/docs/`
+  before writing Next code (see `AGENTS.md`). Auth/session refresh lives in `src/proxy.ts` (formerly
+  middleware), and Cache Components is on (`cacheComponents: true`): data reads are dynamic by default.
+- shadcn/ui uses the `base-nova` style (Base UI primitives). Add components with `npx shadcn@latest add`.
 - `npm run dev` / `npm run build`: local dev and production build
 - `npm run lint` / `npm run typecheck`: ESLint and `tsc --noEmit`
 - `npm test`: Vitest (business logic, services, AI tool handlers)
+- `npm run db:start` / `npm run db:reset`: local Supabase in Docker; reset re-applies migrations
+- `npm run db:types`: regenerate `src/lib/database.types.ts` from the local database
 - `npm run test:db`: pgTAP RLS tests (`supabase test db`)
-- `npm run seed`: deterministic seed (fixed random seed, re-runnable; the only user of the service role)
-- `npm run eval`: golden-question eval of "Ask the data" against the deterministic functions
+- `npm run seed`: deterministic seed (fixed random seed, re-runnable; the only user of the secret key)
+- `npm run eval`: golden-question eval of "Ask the data" (added with that feature)
 
 ## Structure and layers
 - `src/app/`: pages, layouts, route handlers and server actions. **Thin**: validate, call a service, return.
@@ -71,10 +76,10 @@ only at the composition root and injected from route handlers or server componen
 
 ## Security
 - RLS is enabled on **every** table. Unauthenticated (`anon`) users get nothing.
-- The app reads through the **user's session** (anon key + user JWT). The service role key is used **only**
-  in `scripts/seed/`, never in `src/` and never on Vercel.
+- The app reads through the **user's session** (publishable key + user JWT). The secret key
+  (`SUPABASE_SECRET_KEY`) is used **only** in `scripts/seed/`, never in `src/` and never on Vercel.
 - Secrets live only in `.env.local` and Vercel env. Commit `.env.example` with placeholders. Never commit real keys.
-- Every page and API route requires a session (middleware plus a check in each route handler).
+- Every page and API route requires a session (`src/proxy.ts` plus a check in each route handler).
 - Validate every input with zod. Error responses carry no secrets and no stack traces (log on the server,
   return a generic message).
 - The Anthropic key is server-side only. The AI route is rate-limited.

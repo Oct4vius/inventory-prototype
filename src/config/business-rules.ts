@@ -1,0 +1,44 @@
+/**
+ * Business rules: the single source of truth for every threshold and assumption.
+ * Domain functions receive these as an argument (never import them implicitly),
+ * so tests can pass different values and the "How this is calculated" panel
+ * can display exactly what the code uses.
+ */
+export const BUSINESS_RULES = {
+  demand: {
+    /** Recent window, in days, used for the average daily demand. */
+    shortWindowDays: 28,
+    /** Longer, steadier window, in days. */
+    longWindowDays: 90,
+    /** Weight of the short window in the blended average (the long window gets 1 - this). */
+    shortWindowWeight: 0.6,
+    /** Trend factor = last 90 days / previous 90 days, clamped to this range. */
+    trendClamp: { min: 0.7, max: 1.3 },
+  },
+  /** Target probability of not running out during a replenishment cycle. */
+  serviceLevel: 0.95,
+  /** Days between ordering decisions; an order must cover lead time + this. */
+  reviewPeriodDays: 14,
+  excess: {
+    /** Stock covering more days than this is excess. */
+    coverDaysThreshold: 120,
+  },
+  newProduct: {
+    /** Products with less sales history than this are flagged as new (low-confidence forecast). */
+    minHistoryDays: 28,
+  },
+  supplierHistory: {
+    /** Below this many received POs, the supplier's history is too thin: use the defaults. */
+    minReceivedPOs: 5,
+    defaultOnTimeRate: 0.85,
+    defaultDelaySdDays: 3,
+  },
+  abc: {
+    /** Products making up the first 80% of revenue are A, up to 95% are B, the rest C. */
+    aCumulativeShare: 0.8,
+    bCumulativeShare: 0.95,
+  },
+};
+
+/** Inferred, not hand-written: numbers stay `number` so tests can override any rule. */
+export type BusinessRules = typeof BUSINESS_RULES;
