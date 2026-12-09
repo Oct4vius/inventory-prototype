@@ -19,6 +19,11 @@ export const AI_RULES = {
   maxOutputTokens: 16_000,
   /** Model turns per question (one turn may call several tools). Stops a runaway loop. */
   maxModelTurns: 6,
+  /**
+   * Tool calls run in one turn; extra calls get an error result instead of running. Bounds the
+   * database reads and the context one question can cost. The demo questions need at most 5.
+   */
+  maxToolCallsPerTurn: 8,
   /** Most rows one tool returns, so a broad question cannot flood the context. */
   maxToolRows: 50,
   /** Most entries in a list answer; the tables under the answer carry the rest. */

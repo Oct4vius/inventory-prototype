@@ -154,6 +154,24 @@ describe("createAskService: tool loop", () => {
     expect(model.requests[1].messages).toHaveLength(3);
   });
 
+  it("runs at most maxToolCallsPerTurn calls of a turn and answers the rest with an error result", async () => {
+    const cap = AI_RULES.maxToolCallsPerTurn;
+    const uses = Array.from({ length: cap + 2 }, (_, i) => toolUseBlock(`tu_${i}`, "count_things", { category: "Garden" }));
+    const { model, ask } = setup([toolTurn(uses), final()]);
+
+    const result = AskResultSchema.parse(await ask());
+
+    expect(result.toolCalls.filter((call) => call.error === null)).toHaveLength(cap);
+    expect(result.toolCalls.slice(cap).map((call) => call.error)).toEqual([
+      ASK_MESSAGES.tooManyCalls,
+      ASK_MESSAGES.tooManyCalls,
+    ]);
+    // Every call still gets a result, in order, so the conversation stays valid.
+    const results = lastToolResults(model.requests[1]);
+    expect(results.map((block) => block.tool_use_id)).toEqual(uses.map((_, i) => `tu_${i}`));
+    expect(results.slice(cap).every((block) => block.is_error)).toBe(true);
+  });
+
   it("answers an unknown tool with an error result and keeps going", async () => {
     const { model, ask } = setup([toolTurn([toolUseBlock("tu_x", "drop_table", { name: "sales" })]), final()]);
 

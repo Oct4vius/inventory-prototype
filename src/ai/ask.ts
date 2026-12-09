@@ -28,6 +28,7 @@ export const ASK_MESSAGES = {
   unknownTool: "Unknown tool.",
   invalidInput: "Invalid parameters.",
   toolFailed: "The data could not be loaded.",
+  tooManyCalls: "Not run: too many tool calls in one turn.",
 } as const;
 
 type ToolRun = { record: ToolCallRecord; result: ToolResultBlock };
@@ -198,7 +199,19 @@ export function createAskService({
           if (usage.modelTurns >= rules.maxModelTurns) break;
           // The full content goes back, thinking blocks included, exactly as received.
           messages.push({ role: "assistant", content: response.content });
-          const runs = await Promise.all(uses.map(runTool));
+          // Every call gets a result, but only the first few run: one turn cannot fan out without limit.
+          const runs = await Promise.all(
+            uses.map((use, index) =>
+              index < rules.maxToolCallsPerTurn
+                ? runTool(use)
+                : failed(
+                    use,
+                    isPlainObject(use.input) ? use.input : {},
+                    ASK_MESSAGES.tooManyCalls,
+                    `Not run: at most ${rules.maxToolCallsPerTurn} tool calls per turn. Ask for fewer at once.`,
+                  ),
+            ),
+          );
           toolCalls.push(...runs.map((run) => run.record));
           // Every result of the turn in one user message, in the order of the calls.
           messages.push({ role: "user", content: runs.map((run) => run.result) });
