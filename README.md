@@ -60,8 +60,11 @@ no framework. Priority reasons and AI tools are registries: a new one is a new m
 
 - RLS on every table. Anonymous users have no grants. The app reads with the user's session (publishable key + JWT).
 - The Supabase secret key is used only by the seed script, never in `src/` or on Vercel.
-- The model key is server-side only. `/api/ask` checks the session, validates input with zod and is rate-limited
-  to 20 questions per user per hour (counted in Postgres, so it holds across serverless instances).
+- The model key is server-side only. `/api/ask` checks the session, accepts only same-origin JSON, validates
+  input with zod and is rate-limited to 20 questions per user per hour. The limit is one atomic Postgres call
+  (`reserve_question`), so it holds across serverless instances and concurrent requests. A question runs at
+  most 6 model turns and 8 tool calls per turn.
+- Every response sends `frame-ancestors 'none'`, `X-Frame-Options`, `nosniff` and a strict `Referrer-Policy`.
 - The user's question is passed as data, never into the system prompt. Errors return generic messages; details
   are logged on the server.
 

@@ -54,7 +54,7 @@ building with a human in the loop**.
     > every forecast was inflated. Review caught it, and I approved the change to year over year."
   - > "Testing in production, that question took 55 seconds. We redesigned the tool so it takes one round, and
     > added an eval that fails if it gets slow again."
-- > "420 tests, 12 golden questions against the real model with answers taken from the code, and security
+- > "Over 430 tests, 12 golden questions against the real model with answers taken from the code, and security
   > tests on every table."
 
 ## 4:30 – 5:00 · The return, and next

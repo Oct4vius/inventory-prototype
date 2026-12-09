@@ -43,7 +43,7 @@ What review, tests and evals caught:
   note the model misread. 12/12 now.
 - **Production checks.** "What should I order today" took 55 s live. We redesigned the tool so it takes one
   round (about 20 s), and added an eval that fails if it gets slow again.
-- **420 Vitest tests** (zero sales, new product, no stock, late PO, supplier with no history), **pgTAP** RLS
+- **Over 430 Vitest tests** (zero sales, new product, no stock, late PO, supplier with no history), **pgTAP** RLS
   tests, and **CI** on every push.
 
 In the app, the model is GPT-5.2 through Vercel AI Gateway; the same code calls Claude directly.

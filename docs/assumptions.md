@@ -81,7 +81,11 @@ Decisions taken where the brief left room. Each one favours the operations lead 
 - **Rate limit: 20 questions per user per hour**, counted in the `ai_questions` table. An in-memory
   counter would not work on Vercel, where each serverless instance has its own memory. The table doubles
   as an audit trail of what was asked. It is the only table the app writes: users insert and read only
-  their own rows (RLS), nobody updates or deletes.
+  their own rows (RLS), nobody updates or deletes, and a user may set only the question text (never
+  `asked_at`). Counting and recording happen in one Postgres function under a per-user lock, so
+  concurrent requests cannot overshoot the limit (security review, Dec 10).
+- **Cost bounds per question:** at most `maxModelTurns` model turns and `maxToolCallsPerTurn` tool calls
+  per turn; extra calls get an error result instead of running.
 
 ### Evals (`npm run eval`)
 - 12 golden questions, including "What should I order today" with a limit of 3 model turns, so a slow answer fails the eval. Expected figures are read from the same services the app uses (deterministic seed), never typed by hand, so the eval checks that Claude restates what the code computed.
