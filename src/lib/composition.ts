@@ -5,7 +5,7 @@ import { AI_TOOLS } from "@/ai/tools";
 import { AI_RULES } from "@/config/ai";
 import { SupabaseQuestionLog } from "@/data/supabase/question-log";
 import { createAppServices } from "@/lib/app-services";
-import { getAnthropicApiKey } from "@/lib/server-env";
+import { getModelConnection } from "@/lib/server-env";
 import { createClient } from "@/lib/supabase/server";
 import { createQuestionQuota } from "@/services/question-quota";
 
@@ -32,7 +32,7 @@ export const getAskServices = cache(async () => {
   const [services, db] = await Promise.all([getServices(), createClient()]);
   return {
     ask: createAskService({
-      model: new AnthropicModelClient({ apiKey: getAnthropicApiKey() }),
+      model: new AnthropicModelClient(getModelConnection()),
       tools: AI_TOOLS,
       services,
       rules: AI_RULES,

@@ -19,6 +19,7 @@ import { AI_TOOLS } from "@/ai/tools";
 import { AI_RULES } from "@/config/ai";
 import { createAppServices } from "@/lib/app-services";
 import type { Database } from "@/lib/database.types";
+import { modelConnection } from "@/lib/model-env";
 import { buildGoldenCases } from "./golden";
 import { type Grade, gradeCase } from "./grade";
 
@@ -29,8 +30,6 @@ const EnvSchema = z.object({
   SEED_USER_PASSWORD: z.string().min(1),
 });
 
-/** Same check as src/lib/server-env.ts (which is server-only, so a script cannot import it). */
-const AnthropicKeySchema = z.string().startsWith("sk-ant-", "ANTHROPIC_API_KEY is missing or malformed.");
 
 function parseArgs(argv: string[]) {
   const only = argv.find((arg) => arg.startsWith("--only="))?.slice("--only=".length);
@@ -60,7 +59,7 @@ async function main() {
   }
 
   const ask = createAskService({
-    model: new AnthropicModelClient({ apiKey: AnthropicKeySchema.parse(process.env.ANTHROPIC_API_KEY) }),
+    model: new AnthropicModelClient(modelConnection(process.env)),
     tools: AI_TOOLS,
     services,
     rules: AI_RULES,

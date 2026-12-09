@@ -5,6 +5,11 @@
 export const AI_RULES = {
   /** Claude Sonnet 5.5, chosen Dec 9: enough for picking tools and explaining results, half the cost of Opus 5.5. */
   model: "claude-sonnet-5-5",
+  /**
+   * The same model through Vercel AI Gateway (used when AI_GATEWAY_API_KEY is set): same
+   * Anthropic Messages API, billed through Vercel. The gateway names models "creator/model".
+   */
+  gateway: { baseURL: "https://ai-gateway.vercel.sh", model: "anthropic/claude-sonnet-5.5" },
   /** Thinking depth. "medium" is the recommended start for multi-step tool use on Sonnet 5.5. */
   effort: "medium",
   /** Cap on one model response (thinking + text + tool calls). */
