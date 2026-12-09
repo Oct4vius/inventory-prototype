@@ -4,6 +4,8 @@
  * Pure functions: safe to use from domain sentences, UI and AI tool output.
  */
 
+import type { Cell, ColumnFormat } from "@/ai/contracts";
+
 const LOCALE = "en-US";
 
 const usdFormat = new Intl.NumberFormat(LOCALE, {
@@ -82,4 +84,34 @@ export function formatDaysOfCover(days: number | null): string {
   if (days >= 999) return "999+ days";
   // Rounded down so cover is never overstated.
   return formatDayCount(Math.floor(days));
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
+
+/** Shown for a missing value in a table cell. */
+export const EMPTY_CELL = "—";
+
+/** How each column format of an AI tool table is printed: one existing helper per format. */
+const CELL_FORMATTERS: Record<Exclude<ColumnFormat, "text" | "date">, (value: number) => string> = {
+  usd: (value) => formatUsd(value),
+  units: formatUnits,
+  days: formatDaysOfCover,
+  percent: formatPercent,
+  decimal: formatDecimal,
+};
+
+/**
+ * One cell of a tool table ("Ask the data"), formatted by its column format.
+ * null is always "—" (even for days, where null would otherwise read "No demand").
+ * A value of the wrong type for its format is printed as is rather than throwing.
+ */
+export function formatCell(value: Cell, format: ColumnFormat): string {
+  if (value === null) return EMPTY_CELL;
+  if (format === "text") return String(value);
+  if (format === "date") {
+    // Only a calendar date (or a timestamp that starts with one) is reformatted; anything else shows as is.
+    const isoDay = typeof value === "string" ? ISO_DAY.exec(value)?.[0] : undefined;
+    return isoDay ? formatDate(isoDay, { withYear: true }) : String(value);
+  }
+  return typeof value === "number" ? CELL_FORMATTERS[format](value) : value;
 }
