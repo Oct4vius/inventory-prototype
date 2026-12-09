@@ -2,13 +2,12 @@ import { describe, expect, it } from "vitest";
 import { AI_RULES } from "@/config/ai";
 import { AS_OF, testCatalogReaders } from "@/services/test-catalog";
 import { findProductsTool as tool } from "./find-products";
-import { DEFAULT_LIST_LIMIT } from "./inputs";
 import { NO_DATA_NOTE } from "./table";
 import { runTool, testToolServices } from "./test-services";
 
 describe("find_products", () => {
   it("defaults to every product by revenue, up to the default limit", () => {
-    expect(tool.input.parse({})).toEqual({ sortBy: "revenue", limit: DEFAULT_LIST_LIMIT });
+    expect(tool.input.parse({})).toEqual({ sortBy: "revenue", limit: AI_RULES.defaultToolRows });
   });
 
   it("validates the class, the sort order and the limit", () => {

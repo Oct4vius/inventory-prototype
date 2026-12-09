@@ -3,7 +3,6 @@ import { AI_RULES } from "@/config/ai";
 import type { PriorityItem } from "@/domain/contracts";
 import { PRIORITY_RULES } from "@/domain/priority";
 import { AS_OF, testCatalogReaders } from "@/services/test-catalog";
-import { DEFAULT_LIST_LIMIT } from "./inputs";
 import { listPrioritiesTool as tool } from "./list-priorities";
 import { NO_DATA_NOTE } from "./table";
 import { runTool, tableByTitle, testToolServices, withOverview } from "./test-services";
@@ -12,7 +11,7 @@ const overview = () => testToolServices().priorities.getOverview();
 
 describe("list_priorities", () => {
   it("applies the default limit and no reason", () => {
-    expect(tool.input.parse({})).toEqual({ limit: DEFAULT_LIST_LIMIT });
+    expect(tool.input.parse({})).toEqual({ limit: AI_RULES.defaultToolRows });
   });
 
   it("accepts exactly the registered priority rules as reasons", () => {

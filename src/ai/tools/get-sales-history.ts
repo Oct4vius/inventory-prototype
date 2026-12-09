@@ -6,7 +6,6 @@ import { asOfSentence, buildTable, joinNote, type Column } from "./table";
 import { defineTool } from "./types";
 
 /** Weeks returned when the model does not ask: about half a year. */
-const DEFAULT_WEEKS = 26;
 
 const COLUMNS: Column<WeeklySales>[] = [
   { key: "week_start", label: "Week of (Monday)", format: "date", value: (w) => w.weekStart },
@@ -30,9 +29,9 @@ export const getSalesHistoryTool = defineTool({
       .int()
       .min(1)
       .max(AI_RULES.maxToolRows)
-      .default(DEFAULT_WEEKS)
+      .default(AI_RULES.defaultSalesWeeks)
       .describe(
-        `How many of the most recent full weeks to return, from 1 to ${AI_RULES.maxToolRows}. Default ${DEFAULT_WEEKS}.`,
+        `How many of the most recent full weeks to return, from 1 to ${AI_RULES.maxToolRows}. Default ${AI_RULES.defaultSalesWeeks}.`,
       ),
   }),
   async run({ sku, weeks }, { products }) {

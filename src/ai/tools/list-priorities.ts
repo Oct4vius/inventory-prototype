@@ -48,7 +48,7 @@ const ITEM_COLUMNS: Column<Ranked>[] = [
   { key: "impact_usd", label: "Impact", format: "usd", value: ({ item }) => item.impactUsd },
   { key: "impact_label", label: "Impact is", format: "text", value: ({ item }) => item.findings[0]?.impactLabel ?? null },
   { key: "on_hand", label: "On hand", format: "units", value: ({ item }) => item.onHand },
-  { key: "days_of_cover", label: "Days of cover", format: "days", value: ({ item }) => item.daysOfCover },
+  { key: "days_of_cover", label: "Days of cover", format: "cover", value: ({ item }) => item.daysOfCover },
   { key: "summary", label: "Why", format: "text", value: ({ item }) => item.findings[0]?.summary ?? null },
 ];
 
