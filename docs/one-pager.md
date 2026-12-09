@@ -2,57 +2,62 @@
 
 **Live:** https://inventory-prototype-eight.vercel.app · test login: `reviewer@example.com` (password sent separately)
 
+## The problem, the outcome, the return
+
+The ops team plans 200 products in spreadsheets. Top sellers run out, slow movers tie up cash, and the team
+finds out too late. The app turns that into one ranked list each morning: what needs action, why, and how much
+money is at stake. **The outcome is acting before the stock-out, not after.**
+
+On the demo data (seeded, as of Dec 8), the morning screen shows:
+- **$1.5M of revenue at risk** across 8 products. The best seller runs out in 7 days; its fastest supplier
+  needs 46.
+- **$524K of cash tied up** in 9 slow movers. At a 20% yearly carrying cost (an assumption, not a figure the
+  app computes), holding it costs about $105K a year.
+- **One decision, worth $295K.** For SKU-0093, the cheapest supplier saves $72K but arrives 59 days later and
+  loses $367K of margin. The app recommends the faster supplier and shows why in dollars.
+
+**Running cost:** about $0.01 per AI question, and hosting on free tiers. The real return should be measured in a
+pilot: stock-out days, excess inventory and planning hours, before and after.
+
 ## Approach
 
-I built the screen the operations lead opens every morning, around one question: *what needs action today,
-and how much money is at stake?* Three decisions shape it.
-
-- **Rank by money, not by alerts.** Every flagged product carries a dollar impact: revenue at risk for a
-  stock-out, cash tied up for excess stock. A product with several problems shows once, ranked by its largest
+- **Rank by money, not by alerts.** A product with several problems shows once, ranked by its largest
   impact, so the same money is never counted twice.
-- **Recommend in dollars.** The supplier choice weighs purchase cost against the margin lost while the shelf is
-  empty, so the trade-off reads as money. The planted case: the cheapest supplier for SKU-0093 saves $72K but
-  arrives 59 days later and loses $367K of margin.
 - **Code computes, AI explains.** Every figure comes from SQL or a tested TypeScript function. "Ask the data"
-  gives the model six fixed, read-only tools (no SQL) and shows the reasoning, each tool call and the exact
-  rows behind the answer. When the tools can't answer, it says so.
+  gives the model six fixed, read-only tools (no SQL) and shows the reasoning, each tool call and the exact rows.
+- **No black box.** Supplier reliability comes from PO history; every threshold lives in one config file, shown
+  in the "How this is calculated" panels.
 
-Supplier reliability is computed from purchase-order history, not typed in, and every threshold lives in one
-config file that the "How this is calculated" panels display. The data is a deterministic seed: 18 months of
-sales for 200 products, with planted scenarios (a best seller about to run out, slow movers, a late supplier,
-a cheap-but-slow supplier) so the demo tells a true story. Assumptions are written down in `docs/assumptions.md`.
+## How I built it: AI-native, human in the loop
 
-## AI tools used
+I built with **Claude Code**. I wrote the rules first (layers, DRY/SOLID, security, "code computes, AI
+explains") and approved the schema, contracts and every formula before any code was written. Then up to four
+subagents built in parallel git worktrees, each owning its own files. Every diff was reviewed before merging.
+About 90 small commits, each marked as co-authored by the AI.
 
-- **Claude Code** (Opus) as the main tool. The main session acted as orchestrator: schema, contracts and
-  formulas were agreed first (I approved each checkpoint), then up to four subagents built in parallel git
-  worktrees, each owning its own files. Every diff was reviewed against the layer, DRY/SOLID and security
-  rules before merging, and the `emil-design-eng` skill guided the UI polish.
-- **Context7 docs** for Next.js 16, Supabase and the Anthropic SDK, which are newer than the model's training
-  data. The Supabase and Vercel connectors for setup, logs and deploys, and Claude in Chrome to check each screen.
-- **In the app:** GPT-5.2 through Vercel AI Gateway, called with the Anthropic SDK. I started on Claude Sonnet;
-  when the Anthropic account couldn't be topped up, the gateway let me switch the model without changing the
-  code path, and the evals caught the two portability issues the switch caused.
+What review, tests and evals caught:
+- **A formula that read the season as growth.** The first trend compared the last 90 days with the 90 before,
+  so the December peak inflated every forecast. Review caught it; I approved year over year instead.
+- **Model bugs the evals caught.** 12 golden questions run against the real model, with expected figures read
+  from the code, never typed. They caught raw figures like $939,169.7153, empty parameters from GPT, and a tool
+  note the model misread. 12/12 now.
+- **Production checks.** "What should I order today" took 55 s live. We redesigned the tool so it takes one
+  round (about 20 s), and added an eval that fails if it gets slow again.
+- **420 Vitest tests** (zero sales, new product, no stock, late PO, supplier with no history), **pgTAP** RLS
+  tests, and **CI** on every push.
 
-## How it was tested
+In the app, the model is GPT-5.2 through Vercel AI Gateway; the same code calls Claude directly.
 
-- **420 Vitest tests:** every domain formula with its edge cases (zero sales, new product, no stock, late PO,
-  supplier with no history), services against in-memory fakes, each AI tool, and the tool loop against a
-  scripted fake model, with no network and no cost.
-- **pgTAP:** RLS denies every table and view to anonymous users; users only see their own question log.
-- **Evals:** 12 golden questions run against the real model. Expected figures are read from the same services
-  the app uses, never typed by hand. Three cases must be refused: a forecast, an off-topic question and a
-  prompt injection. 12/12 at about $0.01 a question.
-- **CI** (GitHub Actions) runs lint, typecheck, unit tests and pgTAP on every push. Each screen was checked
-  in the browser.
+## UI and UX
+
+- **The answer first.** The home page opens on the money and the ranked list; each row says why in one sentence,
+  and one click gives the order to place.
+- **Trust built in.** Every AI answer shows its data; lists come back numbered; figures read the same everywhere.
+- **Fast every day.** Instant, shareable filters. Short motion only where it helps; the calculation panel was
+  rebuilt when it felt slow (10 to 60+ fps).
 
 ## What's next
 
-1. **Real data.** Load from the ERP or WMS (a nightly sync into the same tables). The readers sit behind
-   interfaces, so only the import is new.
-2. **Close the loop.** Turn a recommendation into a draft PO for approval, and record which suggestions
-   were followed.
-3. **Better forecasting.** Promotions, retailer orders and seasonality by product, checked against actual sales.
-4. **Roles and alerts.** Per-team views, a morning email of new priorities, an audit trail of decisions.
-5. **Speed of "Ask the data".** Paid gateway credit removes the free-tier rate limits; stream the answer as
-   the tools return.
+1. **Real data:** a nightly ERP/WMS sync; the readers sit behind interfaces, so only the import is new.
+2. **Close the loop:** recommendation to draft PO, tracking which suggestions were followed.
+3. **Measure the return** in a pilot, and **better forecasts** with promotions and retailer orders.

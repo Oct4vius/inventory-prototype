@@ -99,3 +99,12 @@ Decisions taken where the brief left room. Each one favours the operations lead 
 - Result: 12/12 golden questions, about $0.01 a question (GPT-5.2: $1.75 / $14 per million input / output tokens).
 - Two portability fixes the switch surfaced, both model-agnostic: tool parameters sent as "" or null count as omitted (OpenAI's strict mode fills optional fields that way), and a provider's content filter blocking a question (Azure OpenAI flagged the prompt-injection eval) is answered as a refusal, not shown as an error.
 - Risk: the free tier is rate limited per model. A burst of calls (the eval) sometimes waited ~60 s for a retry; one question at a time did not. Buying gateway credit removes the limit.
+
+## Business case (one-page note and demo)
+- **The return figures come from the app** (demo data as of Dec 8): revenue at risk, cash tied up, and the
+  SKU-0093 supplier decision ($367,082 of lost margin avoided for $72,106 more purchase cost, about $295K better).
+- **One figure is an assumption, labelled as such wherever it appears:** a 20% yearly carrying cost on the cash
+  tied up in excess stock ($524K × 20% ≈ $105K a year). 20% is a common rule of thumb for storage, capital and
+  obsolescence; the app does not compute it.
+- **Revenue at risk is revenue, not profit.** The ROI never presents it as savings. The real return (stock-out
+  days, excess inventory, planning hours) is to be measured in a pilot.
