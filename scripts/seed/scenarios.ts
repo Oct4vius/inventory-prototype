@@ -162,7 +162,9 @@ export const PLANTED: Record<string, PlantedProduct> = {
       { supplierCode: "SUP-10", costFactor: 0.9, leadTimeDays: 70, moq: 1000 },
       { supplierCode: "SUP-01", costFactor: 1.08, leadTimeDays: 12, moq: 200 },
     ],
-    onHand: { coverDays: 18 }, openPo: null,
+    // 13 days: below the reorder point (~14 days with Y), so the page says "Reorder now",
+    // yet Y's 12-day delivery still lands before the stock runs out (no stock-out flag).
+    onHand: { coverDays: 13 }, openPo: null,
   },
 
   // 5. Launches: first sale 12 to 23 days ago. Launch stock is high on purpose (not excess).

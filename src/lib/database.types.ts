@@ -174,7 +174,7 @@ isOneToOne: false
                   ]
                 },"v_product_demand": {
                   Row: {
-                    "daily_sd_90d": number | null,"first_sale_date": string | null,"sku": string,"units_28d": number | null,"units_365d": number | null,"units_90d": number | null,"units_prev_90d": number | null,"web_units_365d": number | null
+                    "daily_sd_90d": number | null,"first_sale_date": string | null,"sku": string,"units_28d": number | null,"units_365d": number | null,"units_90d": number | null,"units_90d_year_ago": number | null,"web_units_365d": number | null
                   }
                   ComputedFields: never
                   Relationships: [

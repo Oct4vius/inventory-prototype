@@ -231,9 +231,9 @@ describe("priority view (real rankPriorities)", () => {
     const dying = skus.filter((sku) => PLANTED[sku].collapse);
     expect(dying).toHaveLength(2);
     for (const sku of dying) {
-      // Daily sales of the last 28 days vs. days 91-180: demand collapsed within the last 90 days.
+      // Daily sales of the last 28 days vs. the same 90 days a year ago: demand collapsed recently.
       const stats = demand.get(sku)!;
-      expect(stats.units28d / 28 / (stats.unitsPrev90d / 90)).toBeLessThan(0.2);
+      expect(stats.units28d / 28 / (stats.units90dYearAgo / 90)).toBeLessThan(0.2);
     }
   });
 
@@ -257,11 +257,13 @@ describe("priority view (real rankPriorities)", () => {
   it("4. the recommendation picks the fast supplier over the 10% cheaper, slow one", () => {
     const sku = "SKU-0093";
     expect(aClass.has(sku)).toBe(true);
-    expect(coverOf(sku)).toBeGreaterThanOrEqual(15);
-    expect(coverOf(sku)).toBeLessThanOrEqual(20);
     expect(ctx(sku).openPOs).toHaveLength(0);
 
     const recommendation = recommendReorder(ctx(sku), rules);
+    // Below the reorder point: the page says "Reorder now"...
+    expect(recommendation.needsReorder).toBe(true);
+    // ...but ordering from Y today arrives before the stock runs out, so it is not a stock-out risk.
+    expect(priorities.some((item) => item.sku === sku)).toBe(false);
     const x = recommendation.options.find((o) => o.supplierCode === "SUP-10")!;
     const y = recommendation.options.find((o) => o.supplierCode === "SUP-01")!;
     expect(recommendation.chosen?.supplierCode).toBe("SUP-01");

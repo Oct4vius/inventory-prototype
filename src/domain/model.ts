@@ -63,8 +63,8 @@ export const DemandStatsSchema = z.object({
   sku,
   units28d: units,
   units90d: units,
-  /** Units in days 91 to 180 before as_of, for the trend factor. */
-  unitsPrev90d: units,
+  /** Units in days 366 to 455 before as_of (the last 90 days, one year earlier), for the trend factor. */
+  units90dYearAgo: units,
   units365d: units,
   webUnits365d: units,
   /** Std dev of daily units over the last 90 days (days without sales count as 0). */

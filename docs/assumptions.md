@@ -31,10 +31,11 @@ Decisions taken where the brief left room. Each one favours the operations lead 
 - **Supplier choice minimises total expected cost in dollars** (purchase cost plus the expected cost of
   running out before the order arrives), so every factor is comparable and the trade-off reads as money.
 
-## Formulas (approved Dec 8)
+## Formulas (approved Dec 8; trend changed to year over year on Dec 9)
 `d` = forecast daily demand, `LT` = effective lead time. All thresholds come from `src/config/business-rules.ts`.
 - **Demand:** `avg28 = units28d / min(28, historyDays)`, same for 90. `blended = 0.6·avg28 + 0.4·avg90`.
-  `trend = clamp(units90d / unitsPrev90d, 0.7, 1.3)`, or 1 with under 180 days of history. `d = blended × trend`.
+  `trend = clamp(units90d / units90dYearAgo, 0.7, 1.3)`: the last 90 days against the same 90 days one year earlier,
+  or 1 with under 455 days of history (one year + 90 days). `d = blended × trend`.
   Under 28 days of history the product is "new" and its forecast is flagged as low-confidence.
 - **Effective lead time:** quoted lead time + the supplier's average days late.
 - **Safety stock:** `SS = z·√(LT·σd² + d²·σLT²)`, with z from a fixed table (95% → 1.645). **Reorder point:** `d·LT + SS`.
@@ -56,3 +57,7 @@ Decisions taken where the brief left room. Each one favours the operations lead 
 - **Purchase cost compares suppliers on the same quantity** (the largest order among the options). A slower
   supplier must order more units to cover its longer lead time; pricing each on its own quantity would make it
   look dearer for the wrong reason. Each option still shows its own order quantity and cost.
+- **The trend is year over year** (approved Dec 9). Comparing the last 90 days with the 90 before them read the Q4
+  peak as growth every December and inflated the forecast of most products. Comparing with the same 90 days a year
+  earlier cancels the season, so the trend shows only real growth or decline; the season itself still reaches the
+  forecast through the recent 28- and 90-day averages. A product needs 455 days of history for a trend.

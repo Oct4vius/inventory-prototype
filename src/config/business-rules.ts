@@ -12,7 +12,12 @@ export const BUSINESS_RULES = {
     longWindowDays: 90,
     /** Weight of the short window in the blended average (the long window gets 1 - this). */
     shortWindowWeight: 0.6,
-    /** Trend factor = last 90 days / previous 90 days, clamped to this range. */
+    /**
+     * The trend compares the long window with the same window this many days earlier.
+     * One year, so the season cancels out: a December peak is not mistaken for growth.
+     */
+    trendLagDays: 365,
+    /** Trend factor = last 90 days / same 90 days a year earlier, clamped to this range. */
     trendClamp: { min: 0.7, max: 1.3 },
   },
   /** Target probability of not running out during a replenishment cycle. */

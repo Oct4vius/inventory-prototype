@@ -54,14 +54,17 @@ function stdDevPop(values: number[]): number {
   return Math.sqrt(sum(values.map((v) => (v - mean) ** 2)) / values.length);
 }
 
+/** v_product_demand reads 455 days of sales: the last year plus the 90-day window one year earlier. */
+const DEMAND_LOOKBACK_DAYS = 455;
+
 /** Like v_product_demand: windows end the day before as_of; one entry per sku, even without sales. */
 export function aggregateDemand(
   skus: string[],
   sales: TablesInsert<"sales_daily">[],
   asOf: string,
 ): Map<string, DemandStats> {
-  // units[sku][k] = units sold k+1 days before as_of, for the last 365 days.
-  const units = new Map(skus.map((sku) => [sku, new Array<number>(365).fill(0)]));
+  // units[sku][k] = units sold k+1 days before as_of, for the last 455 days (365 + the 90-day year-ago window).
+  const units = new Map(skus.map((sku) => [sku, new Array<number>(DEMAND_LOOKBACK_DAYS).fill(0)]));
   const webUnits365 = new Map(skus.map((sku) => [sku, 0]));
   const firstSale = new Map<string, string>();
 
@@ -69,9 +72,11 @@ export function aggregateDemand(
     const first = firstSale.get(row.sku);
     if (!first || row.sale_date < first) firstSale.set(row.sku, row.sale_date);
     const daysAgo = daysBetween(row.sale_date, asOf);
-    if (daysAgo < 1 || daysAgo > 365) continue;
+    if (daysAgo < 1 || daysAgo > DEMAND_LOOKBACK_DAYS) continue;
     units.get(row.sku)![daysAgo - 1] += row.units;
-    if (row.channel === "web") webUnits365.set(row.sku, webUnits365.get(row.sku)! + row.units);
+    if (row.channel === "web" && daysAgo <= 365) {
+      webUnits365.set(row.sku, webUnits365.get(row.sku)! + row.units);
+    }
   }
 
   return new Map(
@@ -86,8 +91,8 @@ export function aggregateDemand(
           sku,
           units28d: sum(daily.slice(0, 28)),
           units90d: sum(daily.slice(0, 90)),
-          unitsPrev90d: sum(daily.slice(90, 180)),
-          units365d: sum(daily),
+          units90dYearAgo: sum(daily.slice(365, 455)),
+          units365d: sum(daily.slice(0, 365)),
           webUnits365d: webUnits365.get(sku)!,
           dailySd90d: stdDevPop(daily.slice(0, sdDays)),
           firstSaleDate,

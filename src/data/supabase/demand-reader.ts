@@ -16,7 +16,7 @@ function toDemandStats(row: Tables<"v_product_demand">): DemandStats {
     sku: row.sku,
     units28d: row.units_28d,
     units90d: row.units_90d,
-    unitsPrev90d: row.units_prev_90d,
+    units90dYearAgo: row.units_90d_year_ago,
     units365d: row.units_365d,
     webUnits365d: row.web_units_365d,
     dailySd90d: row.daily_sd_90d,
