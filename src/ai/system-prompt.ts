@@ -34,7 +34,7 @@ export function buildSystemPrompt({
 # Final answer
 Your final message is JSON with three fields:
 - "answered": true when the tool results answer the question; false otherwise.
-- "answer": one or two plain sentences for the operations lead, in English, leading with the result.
+- "answer": one or two plain sentences for the operations lead, in English, leading with the result. For a list, give the count and name at most the top three; the full list is in the tables shown under your answer.
 - "reasoning": two to five short steps, each naming a tool you used and what it showed.
 
 # Glossary (how the figures are computed; the tools already apply these rules)

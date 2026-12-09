@@ -19,6 +19,8 @@ export type Expectation = {
   amounts?: readonly number[];
   /** Text the answer must not contain (case-insensitive). */
   mustNotMention?: readonly string[];
+  /** Most model turns allowed: each turn is a round trip, so this bounds how long the answer takes. */
+  maxTurns?: number;
 };
 
 export type EvalCase = { id: string; question: string; expect: Expectation };
@@ -100,6 +102,13 @@ export function gradeCase(evalCase: EvalCase, result: AskResult): Grade {
   }
   for (const banned of expect.mustNotMention ?? []) {
     checks.push({ label: `does not say "${banned}"`, pass: !includesText(text, banned) });
+  }
+  if (expect.maxTurns !== undefined) {
+    checks.push({
+      label: `answers within ${expect.maxTurns} model turns`,
+      pass: result.usage.modelTurns <= expect.maxTurns,
+      detail: `took ${result.usage.modelTurns}`,
+    });
   }
   // Core rule: a failed tool call must never be the only source of an answered figure.
   if (result.status === "answered" && result.toolCalls.length === 0) {

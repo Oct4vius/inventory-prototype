@@ -57,6 +57,11 @@ describe("list_priorities", () => {
         on_hand: item.onHand,
         days_of_cover: item.daysOfCover,
         summary: item.findings[0].summary,
+        order_today: expected.priorityOrders[item.sku] ? "Yes" : "No",
+        order_qty: expected.priorityOrders[item.sku]?.orderQty ?? null,
+        supplier: expected.priorityOrders[item.sku]?.supplierName ?? null,
+        order_cost_usd: expected.priorityOrders[item.sku]?.orderCostUsd ?? null,
+        expected_arrival: expected.priorityOrders[item.sku]?.expectedArrival ?? null,
       });
     });
     expect(rows.map((r) => r.sku)).toContain("STOCKOUT");

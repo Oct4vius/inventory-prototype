@@ -40,6 +40,15 @@ describe("PriorityService.getOverview", () => {
     expect(ordersToPlace[0].orderCostUsd).toBe(ordersToPlace[0].orderQty * 4);
   });
 
+  it("gives each priority product that needs a reorder its order today, and none to the others", async () => {
+    const { priorityOrders, ordersToPlace } = await overview();
+    expect(Object.keys(priorityOrders)).toEqual(["STOCKOUT"]);
+    expect(priorityOrders.STOCKOUT).toMatchObject({ sku: "STOCKOUT", supplierCode: expect.any(String) });
+    expect(priorityOrders.STOCKOUT.orderQty).toBeGreaterThan(0);
+    // A product is either a priority (with its order here) or a routine reorder, never both.
+    expect(ordersToPlace.map((o) => o.sku)).not.toContain("STOCKOUT");
+  });
+
   it("returns an empty overview when there is no data", async () => {
     const empty = await createPriorityService({
       readers: testCatalogReaders({ empty: true }),

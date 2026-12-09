@@ -89,6 +89,13 @@ describe("gradeCase", () => {
     );
     expect(grade.pass).toBe(false);
   });
+  it("checks the number of model turns when bounded", () => {
+    const bounded: EvalCase = { id: "x", question: "q", expect: { status: "answered", maxTurns: 2 } };
+    expect(gradeCase(bounded, result({ answer: "ok" })).pass).toBe(true); // 2 turns
+    const slow = result({ answer: "ok", usage: { ...result().usage, modelTurns: 5 } });
+    expect(gradeCase(bounded, slow).checks.find((c) => !c.pass)?.detail).toBe("took 5");
+  });
+
   it("accepts any status when asked to", () => {
     expect(gradeCase({ id: "x", question: "q", expect: { status: "any" } }, result({ status: "cannot_answer", toolCalls: [] })).pass).toBe(true);
   });

@@ -17,6 +17,9 @@ export async function buildGoldenCases(services: AppServices): Promise<EvalCase[
   const topStockout = stockouts[0];
   const topStockoutImpact = topStockout.findings.find((f) => f.ruleId === stockoutRule.id)?.impactUsd ?? 0;
   const excessCount = filterByReason(overview.items, excessRule.id).length;
+  // The top-ranked priority product's order today (the biggest money risk to act on).
+  const topOrder = overview.priorityOrders[topStockout.sku];
+  if (!topOrder) throw new Error(`Seed scenario: ${topStockout.sku} should need a reorder today.`);
 
   const sku0093 = await services.products.getDetail("SKU-0093");
   const chosen = sku0093?.recommendation.chosen;
@@ -101,6 +104,17 @@ export async function buildGoldenCases(services: AppServices): Promise<EvalCase[
       id: "orders-today",
       question: "How many routine reorders are due today that are not on the priority list?",
       expect: { status: "answered", toolsAnyOf: ["list_orders_to_place"], amounts: [overview.ordersToPlace.length] },
+    },
+    {
+      // A suggested question on the Ask page: it must stay quick (one tool round, then the answer).
+      id: "what-to-order-today",
+      question: "What should I order today, and from which supplier?",
+      expect: {
+        status: "answered",
+        toolsAnyOf: ["list_priorities", "list_orders_to_place"],
+        mentions: [[topOrder.supplierName, topOrder.supplierCode]],
+        maxTurns: 3,
+      },
     },
     {
       id: "forecast-out-of-scope",
