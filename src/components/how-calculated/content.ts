@@ -6,7 +6,7 @@
 import type { BusinessRules } from "@/config/business-rules";
 import type { FindingTone, PriorityRule, SupplierCostFactor } from "@/domain/contracts";
 import { zScore } from "@/domain/inventory";
-import { formatDayCount, formatDaysOfCover, formatPercent } from "@/lib/format";
+import { formatDayCount, formatDaysOfCover, formatPercent, formatUnits } from "@/lib/format";
 
 /** Which explanation to open first: the home page's ranking, or a product's reorder recommendation. */
 export type HowCalculatedTopic = "priorities" | "recommendation";
@@ -77,7 +77,7 @@ export function buildSections(
         },
       ],
       values: [],
-      source: "src/domain/dates.ts",
+      source: "supabase/migrations/20261208000002_views.sql (v_as_of)",
     },
     {
       id: "demand",
@@ -174,7 +174,7 @@ export function buildSections(
         },
       ],
       values: [
-        { label: "Minimum received POs", value: String(supplierHistory.minReceivedPOs) },
+        { label: "Minimum received POs", value: formatUnits(supplierHistory.minReceivedPOs) },
         { label: "Default on-time rate", value: formatPercent(supplierHistory.defaultOnTimeRate) },
         { label: "Default lead-time variability", value: formatDayCount(supplierHistory.defaultDelaySdDays) },
       ],
