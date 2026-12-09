@@ -29,7 +29,7 @@ export function ProductDetailSkeleton() {
           <Skeleton className="h-4 w-32" />
           <div className="flex flex-col gap-5 rounded-xl border p-5">
             <Skeleton className="h-6 w-40" />
-            <div className="grid grid-cols-2 gap-6 border-y py-4 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-6 border-y py-4 xl:grid-cols-[1.6fr_1fr_1fr_1fr]">
               {Array.from({ length: 4 }, (_, i) => (
                 <div key={i} className="flex flex-col gap-2">
                   <Skeleton className="h-3 w-20" />

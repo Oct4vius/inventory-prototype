@@ -45,15 +45,19 @@ export function RecommendationSection({ detail, className }: { detail: ProductDe
           <p className="text-lg font-semibold tracking-tight">{verdict.text}</p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4 xl:grid-cols-4">
-          <OrderFigure
-            label={recommendation.needsReorder ? "Supplier" : "Supplier, if ordered today"}
-            value={supplier}
-          />
-          <OrderFigure label="Order quantity" value={`${formatUnits(chosen.orderQty)} units`} />
-          <OrderFigure label="Order cost" value={formatUsd(chosen.orderCostUsd)} />
-          <OrderFigure label="Expected arrival" value={formatDate(chosen.expectedArrival, { withYear: true })} />
-        </dl>
+        {/* Nothing to order (stock already covers the horizon): the reasoning sentence says so; no empty figures. */}
+        {chosen.orderQty > 0 && (
+          // The supplier gets the wider track so a long name fits at 1280px.
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4 xl:grid-cols-[1.6fr_1fr_1fr_1fr]">
+            <OrderFigure
+              label={recommendation.needsReorder ? "Supplier" : "Supplier, if ordered today"}
+              value={supplier}
+            />
+            <OrderFigure label="Order quantity" value={`${formatUnits(chosen.orderQty)} units`} />
+            <OrderFigure label="Order cost" value={formatUsd(chosen.orderCostUsd)} />
+            <OrderFigure label="Expected arrival" value={formatDate(chosen.expectedArrival, { withYear: true })} />
+          </dl>
+        )}
 
         <div className="flex flex-col gap-2">
           <h3 className="text-xs font-medium text-muted-foreground">Why</h3>
@@ -82,9 +86,7 @@ function OrderFigure({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="truncate text-base font-semibold tracking-tight tabular-nums" title={value}>
-        {value}
-      </dd>
+      <dd className="text-base font-semibold tracking-tight break-words tabular-nums">{value}</dd>
     </div>
   );
 }
