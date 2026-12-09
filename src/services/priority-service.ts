@@ -32,7 +32,10 @@ export type PriorityOverview = {
   /** Reorders due today on products that are not in `items`; least cover first. */
   ordersToPlace: OrderToPlace[];
   totals: {
-    /** Sum of the stock-out findings (each product counted once). */
+    /**
+     * Sum of the stock-out findings (each product counted once). Late-supplier findings are not added:
+     * their impact is the same revenue at risk, and it is above $0 only when the stock-out rule fires too.
+     */
     revenueAtRiskUsd: number;
     /** Sum of the excess-stock findings. */
     cashTiedUpUsd: number;
