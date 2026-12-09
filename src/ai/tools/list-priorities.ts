@@ -186,13 +186,11 @@ export const listPrioritiesTool = defineTool({
       overview.items.map((item, index) => [item.sku, index + 1]),
     );
     const matching = filterByReason(overview.items, reason ?? null);
-    const shown: Ranked[] = matching
-      .slice(0, limit)
-      .map((item) => ({
-        item,
-        rank: rankBySku.get(item.sku) ?? 0,
-        order: overview.priorityOrders[item.sku] ?? null,
-      }));
+    const shown: Ranked[] = matching.slice(0, limit).map((item) => ({
+      item,
+      rank: rankBySku.get(item.sku) ?? 0,
+      order: overview.priorityOrders[item.sku] ?? null,
+    }));
     const reasonLabel = PRIORITY_RULES.find(
       (rule) => rule.id === reason,
     )?.label;

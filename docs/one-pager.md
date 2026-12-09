@@ -8,13 +8,13 @@ The ops team plans 200 products in spreadsheets. Top sellers run out, slow mover
 finds out too late. The app turns that into one ranked list each morning: what needs action, why, and how much
 money is at stake. **The outcome is acting before the stock-out, not after.**
 
-On the demo data (seeded, as of Dec 8), the morning screen shows:
-- **$1.5M of revenue at risk** across 8 products. The best seller runs out in 7 days; its fastest supplier
+On the demo data (seeded, as of Dec 11), the morning screen shows:
+- **$1.5M of revenue at risk** across 8 products. The best seller runs out in 8 days; its fastest supplier
   needs 46.
-- **$524K of cash tied up** in 9 slow movers. At a 20% yearly carrying cost (an assumption, not a figure the
+- **$526K of cash tied up** in 9 slow movers. At a 20% yearly carrying cost (an assumption, not a figure the
   app computes), holding it costs about $105K a year.
-- **One decision, worth $295K.** For SKU-0093, the cheapest supplier saves $72K but arrives 59 days later and
-  loses $367K of margin. The app recommends the faster supplier and shows why in dollars.
+- **One decision, worth $296K.** For SKU-0093, the cheapest supplier saves $72K but arrives 59 days later and
+  loses $368K of margin. The app recommends the faster supplier and shows why in dollars.
 
 **Running cost:** about $0.01 per AI question, and hosting on free tiers. The real return should be measured in a
 pilot: stock-out days, excess inventory and planning hours, before and after.

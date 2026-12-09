@@ -8,10 +8,30 @@ import { defineTool } from "./types";
 /** Weeks returned when the model does not ask: about half a year. */
 
 const COLUMNS: Column<WeeklySales>[] = [
-  { key: "week_start", label: "Week of (Monday)", format: "date", value: (w) => w.weekStart },
-  { key: "retail_units", label: "Retail units", format: "units", value: (w) => w.retailUnits },
-  { key: "web_units", label: "Web units", format: "units", value: (w) => w.webUnits },
-  { key: "total_units", label: "Total units", format: "units", value: (w) => w.retailUnits + w.webUnits },
+  {
+    key: "week_start",
+    label: "Week of (Monday)",
+    format: "date",
+    value: (w) => w.weekStart,
+  },
+  {
+    key: "retail_units",
+    label: "Retail units",
+    format: "units",
+    value: (w) => w.retailUnits,
+  },
+  {
+    key: "web_units",
+    label: "Web units",
+    format: "units",
+    value: (w) => w.webUnits,
+  },
+  {
+    key: "total_units",
+    label: "Total units",
+    format: "units",
+    value: (w) => w.retailUnits + w.webUnits,
+  },
 ];
 
 export const getSalesHistoryTool = defineTool({
@@ -40,7 +60,9 @@ export const getSalesHistoryTool = defineTool({
 
     const recent = detail.weeklySales.slice(-weeks);
     return {
-      tables: [buildTable(`Weekly sales of ${detail.product.sku}`, COLUMNS, recent)],
+      tables: [
+        buildTable(`Weekly sales of ${detail.product.sku}`, COLUMNS, recent),
+      ],
       note: joinNote(
         asOfSentence(detail.asOf),
         recent.length === 0

@@ -27,6 +27,8 @@ export type AiTool<Input extends z.ZodObject = z.ZodObject> = {
 };
 
 /** Identity helper that keeps the input type of each tool. */
-export function defineTool<Input extends z.ZodObject>(tool: AiTool<Input>): AiTool<Input> {
+export function defineTool<Input extends z.ZodObject>(
+  tool: AiTool<Input>,
+): AiTool<Input> {
   return tool;
 }

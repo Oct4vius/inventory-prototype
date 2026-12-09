@@ -8,7 +8,7 @@ building with a human in the loop**.
   sent with the link). Open three tabs: **Priorities**, **Ask the data**, and the GitHub repo's commit list.
 - Ask one question about 2 minutes before, to warm up the model (the gateway's free tier can be slow on the
   first call).
-- Figures below are for data as of Dec 8, 2026. If the data was re-seeded, the stories are the same and the
+- Figures below are for data as of Dec 11, 2026. If the data was re-seeded, the stories are the same and the
   dollars move a little.
 
 ---
@@ -21,19 +21,19 @@ building with a human in the loop**.
 
 ## 0:30 – 1:30 · Priorities: where the money is
 
-- Point at the cards: **$1.5M revenue at risk**, **$524K cash tied up**, **20 products need action**.
+- Point at the cards: **$1.5M revenue at risk**, **$526K cash tied up**, **20 products need action**.
 - > "Ranked by money, not by alerts. Each row says why in one sentence."
-- Row 1, **SKU-0012 Insulated Steel Tumbler**: the best seller has 7 days of stock and its fastest supplier needs
-  46 days. **$937,766** of revenue at risk. > "If we see this today, we can still act."
+- Row 1, **SKU-0012 Insulated Steel Tumbler**: the best seller has 8 days of stock and its fastest supplier needs
+  46 days. **$917,519** of revenue at risk. > "If we see this today, we can still act."
 - UX beat: click **Excess stock**, then **All**. > "Filters are instant and every view is a link you can share."
 - Open **How this is calculated** for a second: > "Every formula and threshold, straight from the config the
   code uses." Close it.
 
-## 1:30 – 2:20 · Recommendation: one decision, $295K
+## 1:30 – 2:20 · Recommendation: one decision, $296K
 
 - In **Orders to place today**, click **SKU-0093 Cast Iron Dutch Oven**.
-- > "The cheapest supplier saves $72K. But it arrives 59 days later, and we'd lose $367K of margin with an empty
-  > shelf. The app recommends the faster supplier: one decision, about $295K better, explained in dollars."
+- > "The cheapest supplier saves $72K. But it arrives 59 days later, and we'd lose $368K of margin with an empty
+  > shelf. The app recommends the faster supplier: one decision, about $296K better, explained in dollars."
 
 ## 2:20 – 3:30 · Ask the data: AI that shows its work
 
@@ -59,7 +59,7 @@ building with a human in the loop**.
 
 ## 4:30 – 5:00 · The return, and next
 
-- > "On this data: $1.5M of revenue at risk visible before it's lost, $524K of cash to free up, and single decisions
+- > "On this data: $1.5M of revenue at risk visible before it's lost, $526K of cash to free up, and single decisions
   > worth hundreds of thousands. It costs about a cent per AI question to run."
 - > "Next: connect the real ERP data, turn a recommendation into a draft PO, and measure stock-out days and
   > excess before and after in a pilot."

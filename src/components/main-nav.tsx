@@ -4,13 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
+/** `sections`: other paths that belong to the item (a product page is opened from Priorities). */
 const NAV_ITEMS = [
-  { href: "/", label: "Priorities" },
-  { href: "/ask", label: "Ask the data" },
+  { href: "/", label: "Priorities", sections: ["/products"] },
+  { href: "/ask", label: "Ask the data", sections: [] },
 ] as const;
 
-function isActive(href: string, pathname: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+function isActive(item: (typeof NAV_ITEMS)[number], pathname: string) {
+  const own =
+    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+  return own || item.sections.some((section) => pathname.startsWith(section));
 }
 
 /**
@@ -21,7 +24,7 @@ export function NavLinks({ pathname }: { pathname?: string }) {
   return (
     <nav aria-label="Main" className="flex items-center gap-1">
       {NAV_ITEMS.map((item) => {
-        const active = pathname !== undefined && isActive(item.href, pathname);
+        const active = pathname !== undefined && isActive(item, pathname);
         return (
           <Link
             key={item.href}
