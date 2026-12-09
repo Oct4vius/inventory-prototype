@@ -33,8 +33,5 @@ export function parseReason(raw: unknown, options: ReasonOption[]): string | nul
   return parsed.success ? parsed.data : null;
 }
 
-/** Items flagged by the given reason; all items when reason is null. Ranking order is kept. */
-export function filterByReason(items: PriorityItem[], reason: string | null): PriorityItem[] {
-  if (reason === null) return items;
-  return items.filter((item) => item.findings.some((finding) => finding.ruleId === reason));
-}
+/** Pure and shared with the "Ask the data" tools, so it lives in the domain. */
+export { filterByReason } from "@/domain/priority/filter";

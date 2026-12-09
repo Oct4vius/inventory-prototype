@@ -7,8 +7,12 @@ import { AI_RULES } from "@/config/ai";
  * only picks tools and explains what they returned.
  */
 
-/** How the UI formats a column. Each maps to one helper in @/lib/format. */
-export const ColumnFormatSchema = z.enum(["text", "usd", "units", "days", "date", "percent", "decimal"]);
+/**
+ * How the UI formats a column. Each maps to one helper in @/lib/format.
+ * - cover: days of cover (null = no demand, 999+ when huge), like the rest of the app.
+ * - days: a plain count of days (lead time, days late, payment terms); null = "—".
+ */
+export const ColumnFormatSchema = z.enum(["text", "usd", "units", "cover", "days", "date", "percent", "decimal"]);
 export type ColumnFormat = z.infer<typeof ColumnFormatSchema>;
 
 export const CellSchema = z.union([z.string(), z.number(), z.null()]);
