@@ -1,6 +1,6 @@
 # Inventory Intelligence: one-page note
 
-**Live:** https://inventory-prototype-eight.vercel.app · test login in the README
+**Live:** https://inventory-prototype-eight.vercel.app · test login: `reviewer@example.com` (password sent separately)
 
 ## Approach
 

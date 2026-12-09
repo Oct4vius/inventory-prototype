@@ -6,11 +6,8 @@ to order. Built for the Nine-67 take-home: a fictional consumer products company
 
 **Live:** https://inventory-prototype-eight.vercel.app
 
-**Test login**
-
-| Email | Password |
-|---|---|
-| `reviewer@example.com` | `PASSWORD-HERE` |
+**Test login:** `reviewer@example.com`. The password is sent separately with the link, so it never sits in
+the repository.
 
 The data is seeded and read-only: nothing you click changes it.
 

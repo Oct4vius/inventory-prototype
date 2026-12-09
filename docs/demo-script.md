@@ -1,7 +1,7 @@
 # Demo script (5 minutes)
 
 **Before the call**
-- Sign in at https://inventory-prototype-eight.vercel.app (test login in the README). Keep two tabs open:
+- Sign in at https://inventory-prototype-eight.vercel.app (the test email is in the README; the password was sent with the link). Keep two tabs open:
   **Priorities** and **Ask the data**.
 - Ask one question about 2 minutes before, to warm up the server and the model (the free tier of the model
   gateway can be slow on the first call).
