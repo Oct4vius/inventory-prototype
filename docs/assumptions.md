@@ -61,3 +61,19 @@ Decisions taken where the brief left room. Each one favours the operations lead 
   peak as growth every December and inflated the forecast of most products. Comparing with the same 90 days a year
   earlier cancels the season, so the trend shows only real growth or decline; the season itself still reaches the
   forecast through the recent 28- and 90-day averages. A product needs 455 days of history for a trend.
+
+## Ask the data (wave 3, decided Dec 9)
+
+- **Model: Claude Sonnet 5.5** (`src/config/ai.ts`), effort `medium`. Picking tools and explaining their
+  results does not need Opus; Sonnet costs about half (~$0.045 per question, estimated). One line to change.
+- **Only fixed, read-only tools** (`src/ai/tools/`). Each returns tables of raw values plus a format per
+  column; the same tables go to the model and to the screen. No SQL from the model.
+- **The model's final message is structured** (`answered`, `answer`, `reasoning[]`, enforced with structured
+  outputs). `answered: false` is how it says the tools cannot answer.
+- **Hand-written tool loop instead of the SDK's beta Tool Runner**: no beta dependency, a `ModelClient`
+  port so the loop is unit-tested with a scripted fake (no network, no cost), every call recorded for the
+  screen, and a hard cap of `maxModelTurns` model turns per question.
+- **Rate limit: 20 questions per user per hour**, counted in the `ai_questions` table. An in-memory
+  counter would not work on Vercel, where each serverless instance has its own memory. The table doubles
+  as an audit trail of what was asked. It is the only table the app writes: users insert and read only
+  their own rows (RLS), nobody updates or deletes.

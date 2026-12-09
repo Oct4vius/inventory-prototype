@@ -49,3 +49,14 @@ export interface PurchaseOrderReader {
   /** Open POs only, oldest expected date first. */
   listOpen(filter?: { sku?: string; supplierCode?: string }): Promise<OpenPurchaseOrder[]>;
 }
+
+/**
+ * The signed-in user's questions to "Ask the data" (table ai_questions). The only write port:
+ * RLS lets a user add and read only their own rows. Used for the rate limit and as an audit trail.
+ */
+export interface QuestionLog {
+  /** Stores a question for the signed-in user. */
+  record(question: string): Promise<void>;
+  /** When the signed-in user asked, for questions at or after `since`. Oldest first. */
+  askedSince(since: Date): Promise<Date[]>;
+}

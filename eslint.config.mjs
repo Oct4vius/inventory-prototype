@@ -65,6 +65,37 @@ const serviceLayerRestrictions = {
   ],
 };
 
+// The AI layer (tool registry + orchestration) depends on services and on the ModelClient port.
+// Only src/ai/anthropic-client.ts may import the Anthropic SDK at runtime (type imports are fine);
+// Supabase and the framework stay outside.
+const aiLayerRestrictions = {
+  "no-restricted-imports": [
+    "error",
+    {
+      patterns: [
+        {
+          group: [
+            "@supabase/*",
+            "react",
+            "react-dom",
+            "next",
+            "next/*",
+            "@/app/*",
+            "@/components/*",
+            "@/data/supabase/*",
+            "@/lib/supabase/*",
+            "@/lib/composition",
+            "@/lib/env",
+            "@/lib/server-env",
+          ],
+          message:
+            "src/ai depends on services and the ModelClient port; Supabase, Next and secrets are wired in src/lib/composition.ts (see CLAUDE.md).",
+        },
+      ],
+    },
+  ],
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -75,6 +106,10 @@ const eslintConfig = defineConfig([
   {
     files: ["src/services/**/*.ts"],
     rules: serviceLayerRestrictions,
+  },
+  {
+    files: ["src/ai/**/*.ts"],
+    rules: aiLayerRestrictions,
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

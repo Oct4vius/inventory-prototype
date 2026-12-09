@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "inventory": {
+            "ai_questions": {
+                  Row: {
+                    "asked_at": string,"id": string,"question": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asked_at"?: string,"id"?: string,"question": string,"user_id"?: string
+                  }
+                  Update: {
+                    "asked_at"?: string,"id"?: string,"question"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"inventory": {
                   Row: {
                     "as_of": string,"on_hand": number,"sku": string
                   }
