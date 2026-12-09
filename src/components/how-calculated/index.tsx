@@ -1,20 +1,20 @@
-// CONTRACT STUB (wave 2): agent C replaces the body. Pages import it as is; the props are fixed.
-import { Calculator } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { BUSINESS_RULES } from "@/config/business-rules";
+import { PRIORITY_RULES } from "@/domain/priority";
+import { SUPPLIER_FACTORS } from "@/domain/recommendation/factors";
+import { buildSections, orderForTopic, type HowCalculatedTopic } from "./content";
+import { HowCalculatedSheet } from "./how-calculated-sheet";
 
-/** Which explanation to open first: the home page's ranking, or a product's reorder recommendation. */
-export type HowCalculatedTopic = "priorities" | "recommendation";
+export type { HowCalculatedTopic };
 
 export type HowCalculatedProps = {
   topic: HowCalculatedTopic;
 };
 
-/** A button that opens the formulas and the current business rules behind the numbers on the page. */
+/**
+ * A button that opens the formulas and the current business rules behind the numbers on the page.
+ * Server Component: it reads the config and the registries here and sends only plain text to the client.
+ */
 export function HowCalculated({ topic }: HowCalculatedProps) {
-  return (
-    <Button variant="outline" size="sm" data-topic={topic} disabled>
-      <Calculator data-icon="inline-start" />
-      How this is calculated
-    </Button>
-  );
+  const sections = orderForTopic(buildSections(BUSINESS_RULES, PRIORITY_RULES, SUPPLIER_FACTORS), topic);
+  return <HowCalculatedSheet sections={sections} />;
 }
