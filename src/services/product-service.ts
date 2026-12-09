@@ -1,15 +1,30 @@
 import type { BusinessRules } from "@/config/business-rules";
 import { type AbcClass, abcClasses, annualRevenueBySku } from "@/domain/abc";
-import type { DemandEstimate, PriorityFinding, ReorderRecommendation } from "@/domain/contracts";
+import type {
+  DemandEstimate,
+  PriorityFinding,
+  ReorderRecommendation,
+} from "@/domain/contracts";
 import { type ExcessStock, excessStock } from "@/domain/excess";
 import { daysOfCover } from "@/domain/inventory";
 import { latePurchaseOrders } from "@/domain/late-orders";
-import type { DemandStats, IsoDate, OpenPurchaseOrder, Product, WeeklySales } from "@/domain/model";
+import type {
+  DemandStats,
+  IsoDate,
+  OpenPurchaseOrder,
+  Product,
+  WeeklySales,
+} from "@/domain/model";
 import { rankPriorities } from "@/domain/priority";
 import { recommendReorder } from "@/domain/recommendation";
-import { estimatedArrival, projectStockout, type StockoutProjection } from "@/domain/stockout";
+import {
+  estimatedArrival,
+  projectStockout,
+  type StockoutProjection,
+} from "@/domain/stockout";
 import { supplierName } from "@/domain/supplier";
 import { type CatalogReaders, loadCatalog } from "./product-contexts";
+import { fullWeeks } from "@/domain/weekly-sales";
 
 export type ProductOpenPO = OpenPurchaseOrder & {
   supplierName: string;
@@ -41,25 +56,42 @@ export type ProductDetail = {
   recommendation: ReorderRecommendation;
   /** Display names keyed by supplier code. */
   supplierNames: Record<string, string>;
-  /** Oldest week first. */
+  /** Full weeks only (Monday to Sunday), oldest first. */
   weeklySales: WeeklySales[];
 };
 
 /** One product's page: its numbers, why it is flagged and what to order. */
-export function createProductService({ readers, rules }: { readers: CatalogReaders; rules: BusinessRules }) {
+export function createProductService({
+  readers,
+  rules,
+}: {
+  readers: CatalogReaders;
+  rules: BusinessRules;
+}) {
   return {
     /** null when the SKU does not exist (or there is no data yet). */
     async getDetail(sku: string): Promise<ProductDetail | null> {
       // The whole catalog is loaded: the ABC class depends on every product's revenue.
-      const [catalog, weeklySales] = await Promise.all([loadCatalog(readers, rules), readers.demand.weeklySales(sku)]);
+      const [catalog, weeklySales] = await Promise.all([
+        loadCatalog(readers, rules),
+        readers.demand.weeklySales(sku),
+      ]);
       const ctx = catalog?.contexts.find((c) => c.product.sku === sku);
       if (!catalog || !ctx) return null;
 
       const classes = abcClasses(
-        annualRevenueBySku(catalog.contexts.map((c) => c.product), catalog.demandStats),
+        annualRevenueBySku(
+          catalog.contexts.map((c) => c.product),
+          catalog.demandStats,
+        ),
         rules,
       );
-      const lateDays = new Map(latePurchaseOrders(ctx.openPOs, ctx.asOf).map((po) => [po.poNumber, po.daysLate]));
+      const lateDays = new Map(
+        latePurchaseOrders(ctx.openPOs, ctx.asOf).map((po) => [
+          po.poNumber,
+          po.daysLate,
+        ]),
+      );
       const openPOs = ctx.openPOs
         .map((po) => ({
           ...po,
@@ -67,16 +99,24 @@ export function createProductService({ readers, rules }: { readers: CatalogReade
           estimatedArrival: estimatedArrival(po, ctx, rules),
           daysLate: lateDays.get(po.poNumber) ?? 0,
         }))
-        .sort((a, b) => a.estimatedArrival.localeCompare(b.estimatedArrival) || a.poNumber.localeCompare(b.poNumber));
+        .sort(
+          (a, b) =>
+            a.estimatedArrival.localeCompare(b.estimatedArrival) ||
+            a.poNumber.localeCompare(b.poNumber),
+        );
 
-      const demandStats = catalog.demandStats.find((s) => s.sku === sku) ?? null;
+      const demandStats =
+        catalog.demandStats.find((s) => s.sku === sku) ?? null;
       return {
         asOf: ctx.asOf,
         product: ctx.product,
         abcClass: classes[sku],
         demand: ctx.demand,
         demandStats,
-        webShare: demandStats && demandStats.units365d > 0 ? demandStats.webUnits365d / demandStats.units365d : null,
+        webShare:
+          demandStats && demandStats.units365d > 0
+            ? demandStats.webUnits365d / demandStats.units365d
+            : null,
         trendChange: ctx.demand.trendFactor - 1,
         onHand: ctx.position.onHand,
         daysOfCover: daysOfCover(ctx.position.onHand, ctx.demand.dailyUnits),
@@ -86,7 +126,11 @@ export function createProductService({ readers, rules }: { readers: CatalogReade
         openPOs,
         recommendation: recommendReorder(ctx, rules),
         supplierNames: ctx.supplierNames,
-        weeklySales,
+        weeklySales: fullWeeks(
+          weeklySales,
+          demandStats?.firstSaleDate ?? null,
+          ctx.asOf,
+        ),
       };
     },
   };

@@ -9,7 +9,6 @@ import { ORDER_COLUMNS, PRIORITY_COLUMNS, productHref } from "./columns";
 import {
   METRIC_GRID,
   NEEDS_ACTION,
-  ORDERS_TABLE_HEIGHT,
   ORDERS_TODAY,
   PrioritiesHeader,
   Section,
@@ -109,7 +108,6 @@ export async function PrioritiesContent({ searchParams }: Pick<PageProps<"/">, "
             rows={ordersToPlace}
             getRowKey={(order) => order.sku}
             getRowHref={productHref}
-            className={ORDERS_TABLE_HEIGHT}
             empty={
               <EmptyState
                 icon={PackageCheck}

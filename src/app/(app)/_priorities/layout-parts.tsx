@@ -61,6 +61,3 @@ export const ORDERS_TODAY = {
 
 /** Metric cards: 2 columns on small screens, 4 in a row on a laptop. */
 export const METRIC_GRID = "grid grid-cols-2 gap-4 lg:grid-cols-4";
-
-/** The orders table is short by nature: cap it so the page has one main scroll area. */
-export const ORDERS_TABLE_HEIGHT = "max-h-96";

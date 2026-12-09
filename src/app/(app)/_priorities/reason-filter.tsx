@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatUnits } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { PendingHighlight } from "./pending-highlight";
 import type { ReasonOption } from "./reasons";
 
 type ReasonFilterProps = {
@@ -35,12 +36,13 @@ export function ReasonFilter({ options, active, total }: ReasonFilterProps) {
           scroll={false}
           aria-current={link.isActive ? "true" : undefined}
           className={cn(
-            "flex h-7 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+            "relative flex h-7 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
             link.isActive && "bg-background text-foreground shadow-sm",
           )}
         >
-          {link.label}
-          <span className="text-xs text-muted-foreground tabular-nums">{formatUnits(link.count)}</span>
+          {!link.isActive && <PendingHighlight />}
+          <span className="relative">{link.label}</span>
+          <span className="relative text-xs text-muted-foreground tabular-nums">{formatUnits(link.count)}</span>
         </Link>
       ))}
     </nav>

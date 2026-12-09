@@ -11,7 +11,7 @@ export function FindingsSection({ findings }: { findings: PriorityFinding[] }) {
       {findings.length === 0 ? (
         <p className="flex items-center gap-2 rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
           <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
-          Nothing needs action on this product today.
+          No risk flags on this product today.
         </p>
       ) : (
         <ul className="flex flex-col divide-y rounded-xl border bg-card">
