@@ -2,19 +2,9 @@ import { z } from "zod";
 import { BUSINESS_RULES } from "@/config/business-rules";
 import type { AbcClass } from "@/domain/abc";
 import { formatPercent } from "@/lib/format";
-import type {
-  ProductSortKey,
-  ProductSummary,
-} from "@/services/catalog-service";
+import type { ProductSortKey, ProductSummary } from "@/services/catalog-service";
 import { limitInput } from "./inputs";
-import {
-  NO_DATA_NOTE,
-  asOfSentence,
-  buildTable,
-  joinNote,
-  yesNo,
-  type Column,
-} from "./table";
+import { NO_DATA_NOTE, asOfSentence, buildTable, joinNote, yesNo, type Column } from "./table";
 import { defineTool } from "./types";
 
 // Records keyed by the service's types: the compiler rejects a missing or unknown value.
@@ -39,49 +29,14 @@ const describeKeys = (values: Record<string, string>) =>
 const COLUMNS: Column<ProductSummary>[] = [
   { key: "sku", label: "SKU", format: "text", value: (p) => p.sku },
   { key: "name", label: "Product", format: "text", value: (p) => p.name },
-  {
-    key: "category",
-    label: "Category",
-    format: "text",
-    value: (p) => p.category,
-  },
-  {
-    key: "abc_class",
-    label: "ABC class",
-    format: "text",
-    value: (p) => p.abcClass,
-  },
+  { key: "category", label: "Category", format: "text", value: (p) => p.category },
+  { key: "abc_class", label: "ABC class", format: "text", value: (p) => p.abcClass },
   { key: "on_hand", label: "On hand", format: "units", value: (p) => p.onHand },
-  {
-    key: "days_of_cover",
-    label: "Days of cover",
-    format: "cover",
-    value: (p) => p.daysOfCover,
-  },
-  {
-    key: "forecast_units_per_day",
-    label: "Forecast units/day",
-    format: "decimal",
-    value: (p) => p.dailyUnits,
-  },
-  {
-    key: "units_last_365d",
-    label: "Units sold (365 days)",
-    format: "units",
-    value: (p) => p.units365d,
-  },
-  {
-    key: "revenue_last_365d_usd",
-    label: "Revenue (365 days)",
-    format: "usd",
-    value: (p) => p.revenue365dUsd,
-  },
-  {
-    key: "needs_reorder",
-    label: "Needs reorder",
-    format: "text",
-    value: (p) => yesNo(p.needsReorder),
-  },
+  { key: "days_of_cover", label: "Days of cover", format: "cover", value: (p) => p.daysOfCover },
+  { key: "forecast_units_per_day", label: "Forecast units/day", format: "decimal", value: (p) => p.dailyUnits },
+  { key: "units_last_365d", label: "Units sold (365 days)", format: "units", value: (p) => p.units365d },
+  { key: "revenue_last_365d_usd", label: "Revenue (365 days)", format: "usd", value: (p) => p.revenue365dUsd },
+  { key: "needs_reorder", label: "Needs reorder", format: "text", value: (p) => yesNo(p.needsReorder) },
 ];
 
 export const findProductsTool = defineTool({
@@ -100,23 +55,17 @@ export const findProductsTool = defineTool({
       .trim()
       .min(1)
       .optional()
-      .describe(
-        "Text to find in the SKU or product name, case-insensitive, e.g. 'lamp'. Omit for every product.",
-      ),
+      .describe("Text to find in the SKU or product name, case-insensitive, e.g. 'lamp'. Omit for every product."),
     category: z
       .string()
       .trim()
       .min(1)
       .optional()
-      .describe(
-        "Exact category name, case-insensitive. Omit for every category.",
-      ),
+      .describe("Exact category name, case-insensitive. Omit for every category."),
     abcClass: z
       .enum(Object.keys(ABC_CLASSES) as [AbcClass, ...AbcClass[]])
       .optional()
-      .describe(
-        `ABC class by revenue: ${describeKeys(ABC_CLASSES)}. Omit for every class.`,
-      ),
+      .describe(`ABC class by revenue: ${describeKeys(ABC_CLASSES)}. Omit for every class.`),
     sortBy: z
       .enum(Object.keys(SORT_ORDERS) as [ProductSortKey, ...ProductSortKey[]])
       .default("revenue")
@@ -136,8 +85,7 @@ export const findProductsTool = defineTool({
       tables: [buildTable("Products", COLUMNS, list.products)],
       note: joinNote(
         asOfSentence(list.asOf),
-        noMatch ??
-          `Matched ${list.matched} products; showing ${list.products.length}, sorted by ${SORT_ORDERS[filter.sortBy]}.`,
+        noMatch ?? `Matched ${list.matched} products; showing ${list.products.length}, sorted by ${SORT_ORDERS[filter.sortBy]}.`,
       ),
     };
   },

@@ -11,12 +11,7 @@ const COLUMNS: Column<Item>[] = [
 
 describe("buildTable", () => {
   it("builds the headers and one row per item with every column key", () => {
-    expect(
-      buildTable("Items", COLUMNS, [
-        { id: 1, name: "A" },
-        { id: 2, name: null },
-      ]),
-    ).toEqual({
+    expect(buildTable("Items", COLUMNS, [{ id: 1, name: "A" }, { id: 2, name: null }])).toEqual({
       title: "Items",
       columns: [
         { key: "id", label: "ID", format: "units" },
@@ -30,10 +25,7 @@ describe("buildTable", () => {
   });
 
   it("caps the rows at the configured maximum", () => {
-    const items = Array.from({ length: AI_RULES.maxToolRows + 5 }, (_, id) => ({
-      id,
-      name: null,
-    }));
+    const items = Array.from({ length: AI_RULES.maxToolRows + 5 }, (_, id) => ({ id, name: null }));
     const table = buildTable("Items", COLUMNS, items);
     expect(table.rows).toHaveLength(AI_RULES.maxToolRows);
     expect(table.rows[0]).toEqual({ id: 0, name: null });

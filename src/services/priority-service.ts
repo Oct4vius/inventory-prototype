@@ -56,31 +56,19 @@ const EMPTY_OVERVIEW: PriorityOverview = {
   items: [],
   ordersToPlace: [],
   priorityOrders: {},
-  totals: {
-    revenueAtRiskUsd: 0,
-    cashTiedUpUsd: 0,
-    latePurchaseOrders: 0,
-    avgDaysLate: null,
-  },
+  totals: { revenueAtRiskUsd: 0, cashTiedUpUsd: 0, latePurchaseOrders: 0, avgDaysLate: null },
 };
 
 /** Sum of one rule's findings across the items, so the cards add up to the table. */
 function sumFindings(items: PriorityItem[], ruleId: string): number {
   return items.reduce(
-    (total, item) =>
-      total +
-      item.findings
-        .filter((f) => f.ruleId === ruleId)
-        .reduce((s, f) => s + f.impactUsd, 0),
+    (total, item) => total + item.findings.filter((f) => f.ruleId === ruleId).reduce((s, f) => s + f.impactUsd, 0),
     0,
   );
 }
 
 /** The order to place today for one product, or null when it needs none (or nothing to order). */
-function orderToday(
-  ctx: ProductContext,
-  rules: BusinessRules,
-): OrderToPlace | null {
+function orderToday(ctx: ProductContext, rules: BusinessRules): OrderToPlace | null {
   const { needsReorder, chosen } = recommendReorder(ctx, rules);
   if (!needsReorder || !chosen || chosen.orderQty === 0) return null;
   return {
@@ -96,29 +84,17 @@ function orderToday(
   };
 }
 
-function ordersToPlace(
-  contexts: ProductContext[],
-  flagged: Set<string>,
-  rules: BusinessRules,
-): OrderToPlace[] {
+function ordersToPlace(contexts: ProductContext[], flagged: Set<string>, rules: BusinessRules): OrderToPlace[] {
   const orders = contexts
     .filter((ctx) => !flagged.has(ctx.product.sku))
     .map((ctx) => orderToday(ctx, rules))
     .filter((order) => order !== null);
   const cover = (o: OrderToPlace) => o.daysOfCover ?? Number.POSITIVE_INFINITY;
-  return orders.sort(
-    (a, b) => cover(a) - cover(b) || a.sku.localeCompare(b.sku),
-  );
+  return orders.sort((a, b) => cover(a) - cover(b) || a.sku.localeCompare(b.sku));
 }
 
 /** The home page: what needs action today, ranked by money impact. */
-export function createPriorityService({
-  readers,
-  rules,
-}: {
-  readers: CatalogReaders;
-  rules: BusinessRules;
-}) {
+export function createPriorityService({ readers, rules }: { readers: CatalogReaders; rules: BusinessRules }) {
   return {
     async getOverview(): Promise<PriorityOverview> {
       const catalog = await loadCatalog(readers, rules);
@@ -128,15 +104,10 @@ export function createPriorityService({
       const flagged = new Set(items.map((i) => i.sku));
       const priorityOrders: Record<string, OrderToPlace> = {};
       for (const ctx of catalog.contexts) {
-        const order = flagged.has(ctx.product.sku)
-          ? orderToday(ctx, rules)
-          : null;
+        const order = flagged.has(ctx.product.sku) ? orderToday(ctx, rules) : null;
         if (order) priorityOrders[order.sku] = order;
       }
-      const late = latePurchaseOrders(
-        catalog.contexts.flatMap((ctx) => ctx.openPOs),
-        catalog.asOf,
-      );
+      const late = latePurchaseOrders(catalog.contexts.flatMap((ctx) => ctx.openPOs), catalog.asOf);
       return {
         asOf: catalog.asOf,
         productCount: catalog.contexts.length,
@@ -147,9 +118,7 @@ export function createPriorityService({
           revenueAtRiskUsd: sumFindings(items, stockoutRule.id),
           cashTiedUpUsd: sumFindings(items, excessRule.id),
           latePurchaseOrders: late.length,
-          avgDaysLate: late.length
-            ? late.reduce((s, po) => s + po.daysLate, 0) / late.length
-            : null,
+          avgDaysLate: late.length ? late.reduce((s, po) => s + po.daysLate, 0) / late.length : null,
         },
       };
     },

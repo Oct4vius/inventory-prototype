@@ -11,8 +11,7 @@ const NAV_ITEMS = [
 ] as const;
 
 function isActive(item: (typeof NAV_ITEMS)[number], pathname: string) {
-  const own =
-    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+  const own = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
   return own || item.sections.some((section) => pathname.startsWith(section));
 }
 

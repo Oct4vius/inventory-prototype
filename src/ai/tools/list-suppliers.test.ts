@@ -24,14 +24,8 @@ describe("list_suppliers", () => {
         product_count: s.productCount,
       })),
     );
-    expect(output.tables[0].rows[0]).toMatchObject({
-      code: "S1",
-      on_time_rate: 0.9,
-      product_count: 4,
-    });
-    expect(output.note).toContain(
-      `fewer than ${BUSINESS_RULES.supplierHistory.minReceivedPOs} received POs`,
-    );
+    expect(output.tables[0].rows[0]).toMatchObject({ code: "S1", on_time_rate: 0.9, product_count: 4 });
+    expect(output.note).toContain(`fewer than ${BUSINESS_RULES.supplierHistory.minReceivedPOs} received POs`);
   });
 
   it("flags a supplier with too little history", async () => {
@@ -39,9 +33,7 @@ describe("list_suppliers", () => {
     const [s1] = await readers.suppliers.listPoStats();
     const services = testToolServices({
       ...readers,
-      suppliers: new FakeSupplierReader(await readers.suppliers.listOptions(), [
-        { ...s1, receivedCount: 1, onTimeCount: 0 },
-      ]),
+      suppliers: new FakeSupplierReader(await readers.suppliers.listOptions(), [{ ...s1, receivedCount: 1, onTimeCount: 0 }]),
     });
     const [row] = (await runTool(tool, {}, services)).tables[0].rows;
     expect(row).toMatchObject({
@@ -53,14 +45,7 @@ describe("list_suppliers", () => {
 
   it("says so when there are no suppliers", async () => {
     const readers = testCatalogReaders();
-    const output = await runTool(
-      tool,
-      {},
-      testToolServices({
-        ...readers,
-        suppliers: new FakeSupplierReader([], []),
-      }),
-    );
+    const output = await runTool(tool, {}, testToolServices({ ...readers, suppliers: new FakeSupplierReader([], []) }));
     expect(output.tables[0].rows).toEqual([]);
     expect(output.note).toBe("There are no suppliers on file.");
   });

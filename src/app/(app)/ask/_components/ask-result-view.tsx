@@ -8,13 +8,7 @@ import { ToolCallList } from "./tool-call-list";
  * One answer: the question, the answer, how it was reached, and the data behind it.
  * Display only: the text comes from the model, every figure in the tables from the tools.
  */
-export function AskResultView({
-  question,
-  result,
-}: {
-  question: string;
-  result: AskResult;
-}) {
+export function AskResultView({ question, result }: { question: string; result: AskResult }) {
   return (
     <article className="flex flex-col gap-8">
       <div className={cn("flex flex-col gap-4", READING_WIDTH)}>
@@ -64,19 +58,12 @@ function Answer({ text, items }: { text: string; items: string[] }) {
         <MessageSquareText className="size-3.5" aria-hidden="true" />
         Answer
       </p>
-      <p className="text-base leading-relaxed font-medium text-pretty">
-        {text}
-      </p>
+      <p className="text-base leading-relaxed font-medium text-pretty">{text}</p>
       {items.length > 0 && (
         <ol className="flex flex-col gap-1.5 pt-1">
           {items.map((item, index) => (
-            <li
-              key={index}
-              className="flex gap-2.5 text-[0.9375rem] leading-relaxed"
-            >
-              <span className="w-4 shrink-0 text-right font-medium text-muted-foreground tabular-nums">
-                {index + 1}.
-              </span>
+            <li key={index} className="flex gap-2.5 text-[0.9375rem] leading-relaxed">
+              <span className="w-4 shrink-0 text-right font-medium text-muted-foreground tabular-nums">{index + 1}.</span>
               <span className="text-pretty">{item}</span>
             </li>
           ))}
@@ -90,17 +77,10 @@ function Answer({ text, items }: { text: string; items: string[] }) {
 function CannotAnswer({ text }: { text: string }) {
   return (
     <div className="flex gap-3 rounded-xl border border-dashed bg-muted/40 px-5 py-4">
-      <CircleQuestionMark
-        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-        aria-hidden="true"
-      />
+      <CircleQuestionMark className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium">
-          The data tools can&apos;t answer this
-        </p>
-        <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
-          {text}
-        </p>
+        <p className="text-sm font-medium">The data tools can&apos;t answer this</p>
+        <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{text}</p>
       </div>
     </div>
   );

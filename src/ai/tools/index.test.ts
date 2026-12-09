@@ -28,8 +28,7 @@ describe("AI tool registry", () => {
   it("has unique snake_case names", () => {
     const names = AI_TOOLS.map((tool) => tool.name);
     expect(new Set(names).size).toBe(names.length);
-    for (const name of names)
-      expect(name).toMatch(/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/);
+    for (const name of names) expect(name).toMatch(/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/);
   });
 
   it.each(AI_TOOLS.map((tool) => [tool.name, tool] as const))(
@@ -37,10 +36,7 @@ describe("AI tool registry", () => {
     (_name, tool) => {
       expect(tool.description.length).toBeGreaterThan(100);
       for (const [field, schema] of Object.entries(tool.input.shape)) {
-        expect(
-          (schema as z.ZodType).description,
-          `description of ${field}`,
-        ).toBeTruthy();
+        expect((schema as z.ZodType).description, `description of ${field}`).toBeTruthy();
       }
       const jsonSchema = z.toJSONSchema(tool.input, { io: "input" });
       expect(jsonSchema.type).toBe("object");

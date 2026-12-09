@@ -1,80 +1,24 @@
 import { z } from "zod";
 import type { OrderToPlace } from "@/services/priority-service";
-import {
-  NO_DATA_NOTE,
-  asOfSentence,
-  buildTable,
-  joinNote,
-  rowCapNote,
-  type Column,
-} from "./table";
+import { NO_DATA_NOTE, asOfSentence, buildTable, joinNote, rowCapNote, type Column } from "./table";
 import { defineTool } from "./types";
 
 const COLUMNS: Column<OrderToPlace>[] = [
   { key: "sku", label: "SKU", format: "text", value: (o) => o.sku },
   { key: "name", label: "Product", format: "text", value: (o) => o.name },
-  {
-    key: "category",
-    label: "Category",
-    format: "text",
-    value: (o) => o.category,
-  },
-  {
-    key: "days_of_cover",
-    label: "Days of cover",
-    format: "cover",
-    value: (o) => o.daysOfCover,
-  },
-  {
-    key: "order_qty",
-    label: "Order qty",
-    format: "units",
-    value: (o) => o.orderQty,
-  },
-  {
-    key: "supplier",
-    label: "Supplier",
-    format: "text",
-    value: (o) => o.supplierName,
-  },
-  {
-    key: "supplier_code",
-    label: "Supplier code",
-    format: "text",
-    value: (o) => o.supplierCode,
-  },
-  {
-    key: "order_cost_usd",
-    label: "Order cost",
-    format: "usd",
-    value: (o) => o.orderCostUsd,
-  },
-  {
-    key: "expected_arrival",
-    label: "Expected arrival",
-    format: "date",
-    value: (o) => o.expectedArrival,
-  },
+  { key: "category", label: "Category", format: "text", value: (o) => o.category },
+  { key: "days_of_cover", label: "Days of cover", format: "cover", value: (o) => o.daysOfCover },
+  { key: "order_qty", label: "Order qty", format: "units", value: (o) => o.orderQty },
+  { key: "supplier", label: "Supplier", format: "text", value: (o) => o.supplierName },
+  { key: "supplier_code", label: "Supplier code", format: "text", value: (o) => o.supplierCode },
+  { key: "order_cost_usd", label: "Order cost", format: "usd", value: (o) => o.orderCostUsd },
+  { key: "expected_arrival", label: "Expected arrival", format: "date", value: (o) => o.expectedArrival },
 ];
 
-const TOTAL_COLUMNS: Column<{
-  asOf: string;
-  orders: number;
-  totalCostUsd: number;
-}>[] = [
+const TOTAL_COLUMNS: Column<{ asOf: string; orders: number; totalCostUsd: number }>[] = [
   { key: "as_of", label: "As of", format: "date", value: (t) => t.asOf },
-  {
-    key: "orders",
-    label: "Orders to place",
-    format: "units",
-    value: (t) => t.orders,
-  },
-  {
-    key: "total_order_cost_usd",
-    label: "Total order cost",
-    format: "usd",
-    value: (t) => t.totalCostUsd,
-  },
+  { key: "orders", label: "Orders to place", format: "units", value: (t) => t.orders },
+  { key: "total_order_cost_usd", label: "Total order cost", format: "usd", value: (t) => t.totalCostUsd },
 ];
 
 export const listOrdersToPlaceTool = defineTool({
@@ -106,8 +50,7 @@ export const listOrdersToPlaceTool = defineTool({
       ],
       note: joinNote(
         asOfSentence(overview.asOf),
-        orders.length === 0 &&
-          "No routine reorders are due today outside the priority list.",
+        orders.length === 0 && "No routine reorders are due today outside the priority list.",
         rowCapNote(orders.length, "orders"),
       ),
     };

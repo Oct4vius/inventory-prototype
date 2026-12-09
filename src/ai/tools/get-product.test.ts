@@ -1,32 +1,21 @@
-import { asOfSentence } from "./table";
 import { describe, expect, it } from "vitest";
 import { FakeSupplierReader } from "@/data/fakes/supplier-reader";
-import {
-  lostMarginFactor,
-  purchaseCostFactor,
-} from "@/domain/recommendation/factors";
+import { lostMarginFactor, purchaseCostFactor } from "@/domain/recommendation/factors";
 import { AS_OF, testCatalogReaders } from "@/services/test-catalog";
 import { getProductTool as tool } from "./get-product";
 import { unknownSkuNote } from "./inputs";
+import { asOfSentence } from "./table";
 import { runTool, tableByTitle, testToolServices } from "./test-services";
 
-const detailOf = async (sku: string) =>
-  (await testToolServices().products.getDetail(sku))!;
+const detailOf = async (sku: string) => (await testToolServices().products.getDetail(sku))!;
 
 describe("get_product input", () => {
   it("trims and upper-cases the SKU", () => {
-    expect(tool.input.parse({ sku: "  sku-0001 " })).toEqual({
-      sku: "SKU-0001",
-    });
+    expect(tool.input.parse({ sku: "  sku-0001 " })).toEqual({ sku: "SKU-0001" });
   });
 
   it("rejects anything that is not a SKU", () => {
-    for (const sku of [
-      "",
-      "a b",
-      "SKU'; drop table products",
-      "X".repeat(33),
-    ]) {
+    for (const sku of ["", "a b", "SKU'; drop table products", "X".repeat(33)]) {
       expect(tool.input.safeParse({ sku }).success).toBe(false);
     }
   });
@@ -82,18 +71,10 @@ describe("get_product", () => {
   it("lists every supplier option with its cost lines read by factor key", async () => {
     const { recommendation } = await detailOf("STOCKOUT");
     const option = recommendation.options[0];
-    const cost = (key: string) =>
-      option.costs.find((c) => c.factorKey === key)!.usd;
-    const table = tableByTitle(
-      await runTool(tool, { sku: "STOCKOUT" }),
-      "Supplier options",
-    );
+    const cost = (key: string) => option.costs.find((c) => c.factorKey === key)!.usd;
+    const table = tableByTitle(await runTool(tool, { sku: "STOCKOUT" }), "Supplier options");
     expect(table.columns.map((c) => c.key)).toEqual(
-      expect.arrayContaining([
-        "cost_purchase_cost_usd",
-        "cost_lost_margin_usd",
-        "total_expected_cost_usd",
-      ]),
+      expect.arrayContaining(["cost_purchase_cost_usd", "cost_lost_margin_usd", "total_expected_cost_usd"]),
     );
     expect(table.rows).toEqual([
       {
@@ -138,9 +119,7 @@ describe("get_product", () => {
       },
     ]);
     // No open PO: no empty table, a plain fact instead.
-    expect(output.tables.map((t) => t.title)).not.toContain(
-      "Open purchase orders",
-    );
+    expect(output.tables.map((t) => t.title)).not.toContain("Open purchase orders");
     expect(output.note).toContain("No open purchase orders.");
   });
 
@@ -158,9 +137,7 @@ describe("get_product", () => {
         days_late: 7,
       },
     ]);
-    expect(
-      tableByTitle(output, "Stock-out projection").rows[0].next_arrival_source,
-    ).toBe("Open PO PO-1 from S1 Supplier");
+    expect(tableByTitle(output, "Stock-out projection").rows[0].next_arrival_source).toBe("Open PO PO-1 from S1 Supplier");
   });
 
   it("says so when nothing is flagged", async () => {
@@ -171,21 +148,9 @@ describe("get_product", () => {
 
   it("handles a product with no supplier on file", async () => {
     const readers = testCatalogReaders();
-    const noOptions = {
-      ...readers,
-      suppliers: new FakeSupplierReader(
-        [],
-        await readers.suppliers.listPoStats(),
-      ),
-    };
-    const output = await runTool(
-      tool,
-      { sku: "STOCKOUT" },
-      testToolServices(noOptions),
-    );
-    expect(
-      tableByTitle(output, "Reorder recommendation").rows[0],
-    ).toMatchObject({
+    const noOptions = { ...readers, suppliers: new FakeSupplierReader([], await readers.suppliers.listPoStats()) };
+    const output = await runTool(tool, { sku: "STOCKOUT" }, testToolServices(noOptions));
+    expect(tableByTitle(output, "Reorder recommendation").rows[0]).toMatchObject({
       needs_reorder: "No",
       supplier: null,
       supplier_code: null,
@@ -200,9 +165,6 @@ describe("get_product", () => {
   });
 
   it("answers an unknown SKU with a note, not an error", async () => {
-    expect(await runTool(tool, { sku: "nope" })).toEqual({
-      tables: [],
-      note: unknownSkuNote("NOPE"),
-    });
+    expect(await runTool(tool, { sku: "nope" })).toEqual({ tables: [], note: unknownSkuNote("NOPE") });
   });
 });

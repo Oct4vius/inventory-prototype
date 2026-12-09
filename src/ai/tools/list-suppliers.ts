@@ -11,54 +11,19 @@ const COLUMNS: Column<SupplierSummary>[] = [
   { key: "code", label: "Code", format: "text", value: (s) => s.code },
   { key: "name", label: "Supplier", format: "text", value: (s) => s.name },
   { key: "country", label: "Country", format: "text", value: (s) => s.country },
-  {
-    key: "payment_terms_days",
-    label: "Payment terms",
-    format: "days",
-    value: (s) => s.paymentTermsDays,
-  },
-  {
-    key: "on_time_rate",
-    label: "On-time rate",
-    format: "percent",
-    value: (s) => s.onTimeRate,
-  },
-  {
-    key: "avg_days_late",
-    label: "Average days late",
-    format: "days",
-    value: (s) => s.avgDaysLate,
-  },
-  {
-    key: "received_pos",
-    label: "Received POs",
-    format: "units",
-    value: (s) => s.receivedPOs,
-  },
-  {
-    key: "open_pos",
-    label: "Open POs",
-    format: "units",
-    value: (s) => s.openPOs,
-  },
-  {
-    key: "open_late_pos",
-    label: "Open POs past due",
-    format: "units",
-    value: (s) => s.openLatePOs,
-  },
+  { key: "payment_terms_days", label: "Payment terms", format: "days", value: (s) => s.paymentTermsDays },
+  { key: "on_time_rate", label: "On-time rate", format: "percent", value: (s) => s.onTimeRate },
+  { key: "avg_days_late", label: "Average days late", format: "days", value: (s) => s.avgDaysLate },
+  { key: "received_pos", label: "Received POs", format: "units", value: (s) => s.receivedPOs },
+  { key: "open_pos", label: "Open POs", format: "units", value: (s) => s.openPOs },
+  { key: "open_late_pos", label: "Open POs past due", format: "units", value: (s) => s.openLatePOs },
   {
     key: "uses_default_reliability",
     label: "Too little history",
     format: "text",
     value: (s) => yesNo(s.usesDefaultReliability),
   },
-  {
-    key: "product_count",
-    label: "Products supplied",
-    format: "units",
-    value: (s) => s.productCount,
-  },
+  { key: "product_count", label: "Products supplied", format: "units", value: (s) => s.productCount },
 ];
 
 const RELIABILITY_NOTE =
@@ -81,9 +46,7 @@ export const listSuppliersTool = defineTool({
     return {
       tables: [buildTable("Suppliers", COLUMNS, suppliers)],
       note: joinNote(
-        suppliers.length === 0
-          ? "There are no suppliers on file."
-          : RELIABILITY_NOTE,
+        suppliers.length === 0 ? "There are no suppliers on file." : RELIABILITY_NOTE,
         rowCapNote(suppliers.length, "suppliers"),
       ),
     };
