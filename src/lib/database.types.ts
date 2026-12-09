@@ -225,7 +225,9 @@ isOneToOne: false
                 }
           }
           Functions: {
-            [_ in never]: never
+            "reserve_question":
+{ Args: { "max_questions": number,"question": string,"window_minutes": number }; Returns: (string)[]
+                           }
           }
           Enums: {
             "po_status": "open"|"received"|"cancelled","sales_channel": "retail"|"web"

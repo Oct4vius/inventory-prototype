@@ -1,7 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { QuestionLog } from "@/data/ports";
 import type { Database } from "@/lib/database.types";
-import { mapRows } from "./map-result";
 
 /**
  * ai_questions through the signed-in user's session. RLS does the scoping: user_id defaults to
@@ -10,18 +9,14 @@ import { mapRows } from "./map-result";
 export class SupabaseQuestionLog implements QuestionLog {
   constructor(private readonly db: SupabaseClient<Database>) {}
 
-  async record(question: string): Promise<void> {
-    const { error } = await this.db.from("ai_questions").insert({ question });
+  /** One call to reserve_question(): counts and records in the same transaction, under a per-user lock. */
+  async reserve(question: string, limit: { maxQuestions: number; windowMinutes: number }): Promise<Date[]> {
+    const { data, error } = await this.db.rpc("reserve_question", {
+      question,
+      max_questions: limit.maxQuestions,
+      window_minutes: limit.windowMinutes,
+    });
     if (error) throw new Error("Could not record the question", { cause: error });
-  }
-
-  /** Oldest first. A user asks at most a few dozen questions per window: well under the row cap. */
-  async askedSince(since: Date): Promise<Date[]> {
-    const result = await this.db
-      .from("ai_questions")
-      .select("asked_at")
-      .gte("asked_at", since.toISOString())
-      .order("asked_at");
-    return mapRows("questions", result, (row) => new Date(row.asked_at));
+    return data.map((askedAt) => new Date(askedAt));
   }
 }

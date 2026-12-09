@@ -55,8 +55,10 @@ export interface PurchaseOrderReader {
  * RLS lets a user add and read only their own rows. Used for the rate limit and as an audit trail.
  */
 export interface QuestionLog {
-  /** Stores a question for the signed-in user. */
-  record(question: string): Promise<void>;
-  /** When the signed-in user asked, for questions at or after `since`. Oldest first. */
-  askedSince(since: Date): Promise<Date[]>;
+  /**
+   * In one atomic step: reads when the signed-in user asked within the last `windowMinutes`
+   * (oldest first) and stores `question` only if they asked fewer than `maxQuestions` times.
+   * Returns the times read before storing, so the caller can tell whether it was stored.
+   */
+  reserve(question: string, limit: { maxQuestions: number; windowMinutes: number }): Promise<Date[]>;
 }

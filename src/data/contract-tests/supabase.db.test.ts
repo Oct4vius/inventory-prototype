@@ -1,11 +1,13 @@
 import { existsSync } from "node:fs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { afterAll, beforeAll, describe } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { AI_RULES } from "@/config/ai";
 import { SupabaseDemandReader } from "@/data/supabase/demand-reader";
 import { SupabaseInventoryReader } from "@/data/supabase/inventory-reader";
 import { SupabaseProductReader } from "@/data/supabase/product-reader";
 import { SupabasePurchaseOrderReader } from "@/data/supabase/purchase-order-reader";
+import { SupabaseQuestionLog } from "@/data/supabase/question-log";
 import { SupabaseSupplierReader } from "@/data/supabase/supplier-reader";
 import type { Database } from "@/lib/database.types";
 import { getPublicEnv } from "@/lib/env";
@@ -59,4 +61,19 @@ describe.skipIf(process.env.RUN_DB_TESTS !== "1")("Supabase readers on the seede
     "SupabasePurchaseOrderReader",
     () => new SupabasePurchaseOrderReader(db),
   );
+
+  // The rate limit's atomicity can only be shown against Postgres: the fake is atomic by construction.
+  describe("SupabaseQuestionLog", () => {
+    it("lets exactly the remaining questions through when requests arrive at the same time", async () => {
+      const log = new SupabaseQuestionLog(db);
+      const { windowMinutes } = AI_RULES.rateLimit;
+      // A limit of 0 only reads: nothing is stored.
+      const before = (await log.reserve("contract test: count", { maxQuestions: 0, windowMinutes })).length;
+      const limit = { maxQuestions: before + 2, windowMinutes };
+      const results = await Promise.all(
+        Array.from({ length: 8 }, () => log.reserve("contract test: concurrent request", limit)),
+      );
+      expect(results.filter((asked) => asked.length < limit.maxQuestions)).toHaveLength(2);
+    });
+  });
 });
