@@ -10,6 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { type AskFailure, askQuestion, failureCopy } from "./ask-client";
 import { AskPending } from "./ask-pending";
 import { AskResultView } from "./ask-result-view";
+import { AskedQuestion } from "./ask-section";
 import { QuestionForm } from "./question-form";
 import { SuggestedQuestions } from "./suggested-questions";
 
@@ -97,12 +98,18 @@ export function AskPanel() {
         </div>
       )}
 
-      {state.phase === "failed" && <Failure failure={state.failure} onRetry={() => void ask(state.question)} />}
+      {state.phase === "failed" && (
+        // The question stays on screen, as it does while pending and once answered.
+        <div className="flex flex-col gap-4">
+          <AskedQuestion question={state.question} />
+          <Failure failure={state.failure} onRetry={() => void ask(state.question)} />
+        </div>
+      )}
 
       {(state.phase === "answered" || state.phase === "failed") && (
         <div className="flex flex-col gap-2 border-t pt-6">
           <p className="text-xs font-medium text-muted-foreground">Other questions to try</p>
-          <SuggestedQuestions onPick={pick} disabled={pending} layout="inline" />
+          <SuggestedQuestions onPick={pick} disabled={pending} layout="inline" exclude={state.question} />
         </div>
       )}
     </div>

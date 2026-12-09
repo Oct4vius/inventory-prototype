@@ -18,13 +18,15 @@ type SuggestedQuestionsProps = {
   disabled: boolean;
   /** "grid": the empty state before the first question. "inline": compact pills under an answer. */
   layout: "grid" | "inline";
+  /** A question not to offer again (the one just asked). */
+  exclude?: string;
 };
 
 /** One click fills the box and asks. Color-only hover; a small press scale confirms the click. */
-export function SuggestedQuestions({ onPick, disabled, layout }: SuggestedQuestionsProps) {
+export function SuggestedQuestions({ onPick, disabled, layout, exclude }: SuggestedQuestionsProps) {
   return (
     <ul className={cn(layout === "grid" ? "grid w-full gap-2 sm:grid-cols-2" : "flex flex-wrap gap-2")}>
-      {SUGGESTED_QUESTIONS.map((question) => (
+      {SUGGESTED_QUESTIONS.filter((question) => question !== exclude).map((question) => (
         <li key={question} className="flex">
           <button
             type="button"
