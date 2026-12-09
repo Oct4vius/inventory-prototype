@@ -3,14 +3,17 @@
  * the orchestration, the prompt and the UI read them, never hard-code them.
  */
 export const AI_RULES = {
-  /** Claude Sonnet 5.5, chosen Dec 9: enough for picking tools and explaining results, half the cost of Opus 5.5. */
-  model: "claude-sonnet-5-5",
   /**
-   * The same model through Vercel AI Gateway (used when AI_GATEWAY_API_KEY is set): same
-   * Anthropic Messages API, billed through Vercel. The gateway names models "creator/model".
+   * GPT-5.2 through Vercel AI Gateway, chosen Dec 9: the Anthropic account could not be topped up,
+   * and GPT-5.2 is the strongest model on the gateway's free tier. It passed 11/11 golden questions
+   * at about $0.01 a question. The gateway serves it through the same Anthropic Messages API, so the
+   * SDK, the tool loop and the tools are unchanged. Model ids are "creator/model".
    */
-  gateway: { baseURL: "https://ai-gateway.vercel.sh", model: "anthropic/claude-sonnet-5.5" },
-  /** Thinking depth. "medium" is the recommended start for multi-step tool use on Sonnet 5.5. */
+  model: "openai/gpt-5.2",
+  gatewayBaseURL: "https://ai-gateway.vercel.sh",
+  /** Used only when calling the Anthropic API directly (ANTHROPIC_API_KEY set, no gateway key). */
+  anthropicModel: "claude-sonnet-5-5",
+  /** Thinking depth. "medium" suits multi-step tool use; the gateway maps it to the model's reasoning effort. */
   effort: "medium",
   /** Cap on one model response (thinking + text + tool calls). */
   maxOutputTokens: 16_000,

@@ -87,3 +87,10 @@ Decisions taken where the brief left room. Each one favours the operations lead 
 ### Unknown SKU returns HTTP 200 with the "Product not found" page
 - With Cache Components, Next.js sends the page shell (status 200) before the SKU is looked up, then streams the not-found view with `<meta name="robots" content="noindex">` (documented Next 16 behavior).
 - A real 404 would need a database lookup in the proxy on every request, which the Next docs advise against. For an internal app behind a login, the user sees the right page and nothing gets indexed, so we keep it.
+
+### Model: GPT-5.2 through Vercel AI Gateway (changed Dec 9)
+- The Anthropic account could not be topped up, so the model calls go through Vercel AI Gateway, billed through Vercel. Claude models are not on the gateway's free tier; GPT-5.2 is, and it is the strongest model there. The brief asks for "the AI tools you work with", not a given model.
+- Nothing else changed: the gateway serves the Anthropic Messages API, so the same SDK, tool loop, tools, prompt and evals run unchanged. `ANTHROPIC_API_KEY` without `AI_GATEWAY_API_KEY` still calls Claude directly (`AI_RULES.anthropicModel`).
+- Result: 11/11 golden questions, about $0.01 a question (GPT-5.2: $1.75 / $14 per million input / output tokens).
+- Two portability fixes the switch surfaced, both model-agnostic: tool parameters sent as "" or null count as omitted (OpenAI's strict mode fills optional fields that way), and a provider's content filter blocking a question (Azure OpenAI flagged the prompt-injection eval) is answered as a refusal, not shown as an error.
+- Risk: the free tier is rate limited per model. A burst of calls (the eval) sometimes waited ~60 s for a retry; one question at a time did not. Buying gateway credit removes the limit.

@@ -1,7 +1,7 @@
 /**
  * Golden-question eval of "Ask the data" against the LOCAL Supabase (seed data).
  *
- *   npm run eval                     every case, calls Claude (costs money)
+ *   npm run eval                     every case, calls the model (costs money)
  *   npm run eval -- --dry            prints the cases and expected values; no model call
  *   npm run eval -- --only=top-stockout,off-topic
  *

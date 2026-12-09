@@ -4,7 +4,7 @@ import type { AiRules } from "@/config/ai";
 import { BUSINESS_RULES } from "@/config/business-rules";
 import { PRIORITY_RULES } from "@/domain/priority";
 import { type AskResult, FinalAnswerSchema, type ToolCallRecord } from "./contracts";
-import type { ModelClient, ModelRequest, ModelResponse } from "./model-client";
+import { type ModelClient, ModelRefusedError, type ModelRequest, type ModelResponse } from "./model-client";
 import { buildSystemPrompt } from "./system-prompt";
 import { FINAL_ANSWER_JSON_SCHEMA, toAnthropicTool } from "./tool-schema";
 import type { AiTool, ToolServices } from "./tools/types";
@@ -17,7 +17,7 @@ type ToolResultBlock = Anthropic.Beta.Messages.BetaToolResultBlockParam;
 /** Where failures are logged (server side only). Tests pass a spy. */
 export type AskLog = Pick<Console, "error" | "warn">;
 
-/** Server-side refusal fallback: if Sonnet declines, the API retries on its default fallback model. */
+/** Server-side refusal fallback (Anthropic API): if Claude declines, the API retries on its default fallback model. Other models ignore it. */
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
 /** Every text a user or the model may see when something goes wrong. Short, generic, no internals. */
@@ -34,6 +34,14 @@ type ToolRun = { record: ToolCallRecord; result: ToolResultBlock };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Parameters sent as "" or null count as omitted. Some models (e.g. OpenAI's, whose strict mode
+ * makes every field required) fill optional parameters that way; zod then applies the defaults.
+ */
+function withoutEmptyValues(input: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== "" && value !== null));
 }
 
 function isToolUse(block: ContentBlock): block is ToolUseBlock {
@@ -103,12 +111,12 @@ export function createAskService({
 
   /** Never rejects: a failure becomes an error result the model can react to. */
   async function runTool(block: ToolUseBlock): Promise<ToolRun> {
-    const rawInput = isPlainObject(block.input) ? block.input : {};
+    const rawInput = isPlainObject(block.input) ? withoutEmptyValues(block.input) : {};
     const tool = toolsByName.get(block.name);
     if (!tool) {
       return failed(block, rawInput, ASK_MESSAGES.unknownTool, `Unknown tool "${block.name}". Use only the tools provided.`);
     }
-    const parsed = tool.input.safeParse(block.input);
+    const parsed = tool.input.safeParse(isPlainObject(block.input) ? rawInput : block.input);
     if (!parsed.success) {
       return failed(block, rawInput, ASK_MESSAGES.invalidInput, `Invalid parameters. ${describeIssues(parsed.error)}`);
     }
@@ -164,7 +172,14 @@ export function createAskService({
 
       while (usage.modelTurns < rules.maxModelTurns) {
         // A copy: the history keeps growing after the request is sent.
-        const response = await model.createMessage({ ...baseRequest, messages: [...messages] });
+        let response: ModelResponse;
+        try {
+          response = await model.createMessage({ ...baseRequest, messages: [...messages] });
+        } catch (error) {
+          // A provider's content filter blocked the question: answer it like a refusal, not an error.
+          if (error instanceof ModelRefusedError) return stop("blocked by the provider", ASK_MESSAGES.refusal);
+          throw error;
+        }
         usage.modelTurns += 1;
         usage.model = response.model;
         usage.inputTokens += response.usage.input_tokens ?? 0;

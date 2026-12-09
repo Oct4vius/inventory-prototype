@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { ModelClient, ModelRequest, ModelResponse } from "./model-client";
+import { type ModelClient, ModelRefusedError, type ModelRequest, type ModelResponse } from "./model-client";
 
 /**
  * The real ModelClient: the only file that loads the Anthropic SDK at runtime.
@@ -18,7 +18,23 @@ export class AnthropicModelClient implements ModelClient {
     this.model = model;
   }
 
-  createMessage(request: ModelRequest): Promise<ModelResponse> {
-    return this.client.beta.messages.create({ ...request, model: this.model });
+  async createMessage(request: ModelRequest): Promise<ModelResponse> {
+    try {
+      return await this.client.beta.messages.create({ ...request, model: this.model });
+    } catch (error) {
+      if (isContentFilterRejection(error)) throw new ModelRefusedError();
+      throw error;
+    }
   }
+}
+
+/**
+ * A 400 from a provider's content filter (seen through the gateway, e.g. Azure OpenAI flagging a
+ * prompt-injection question). Matched on the message, the only signal the gateway passes on.
+ */
+export function isContentFilterRejection(error: unknown): boolean {
+  return (
+    error instanceof Anthropic.BadRequestError &&
+    /content (management|filter)|content_filter|response was filtered/i.test(error.message)
+  );
 }

@@ -6,13 +6,13 @@ describe("modelConnection", () => {
   it("uses the AI Gateway when its key is set, even with an Anthropic key", () => {
     expect(modelConnection({ AI_GATEWAY_API_KEY: "gw-key", ANTHROPIC_API_KEY: "sk-ant-x" })).toEqual({
       apiKey: "gw-key",
-      baseURL: AI_RULES.gateway.baseURL,
-      model: AI_RULES.gateway.model,
+      baseURL: AI_RULES.gatewayBaseURL,
+      model: AI_RULES.model,
     });
   });
 
   it("falls back to the Anthropic API", () => {
-    expect(modelConnection({ ANTHROPIC_API_KEY: "sk-ant-x" })).toEqual({ apiKey: "sk-ant-x", model: AI_RULES.model });
+    expect(modelConnection({ ANTHROPIC_API_KEY: "sk-ant-x" })).toEqual({ apiKey: "sk-ant-x", model: AI_RULES.anthropicModel });
   });
 
   it("treats an empty gateway key as unset", () => {

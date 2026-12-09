@@ -21,7 +21,7 @@ export const getServices = cache(async () => createAppServices(await createClien
 export type Services = Awaited<ReturnType<typeof getServices>>;
 
 /**
- * "Ask the data": the tool loop (Claude + the read-only tools over the services above) and the
+ * "Ask the data": the tool loop (the LLM + the read-only tools over the services above) and the
  * per-user rate limit. Separate from getServices so only the AI route needs the Anthropic key:
  * it is read here, on first use, never at import time. The question log uses the user's
  * session, so RLS scopes the rate limit to the signed-in user.

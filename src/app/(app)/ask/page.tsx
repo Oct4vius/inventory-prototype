@@ -6,7 +6,7 @@ import { AskPanel } from "./_components/ask-panel";
 export const metadata: Metadata = { title: "Ask the data" };
 
 /**
- * Ask the data: plain-English questions answered by Claude through fixed, read-only tools.
+ * Ask the data: plain-English questions answered by an LLM through fixed, read-only tools.
  * Static frame (prerendered with Cache Components); the question and its answer live in the
  * client panel, which calls POST /api/ask. That route checks the session itself, and the proxy
  * keeps anonymous visitors off this page.

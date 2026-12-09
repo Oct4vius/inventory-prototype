@@ -375,23 +375,23 @@ export function buildAskSection(ai: AiRules, tools: readonly { name: string }[])
     id: "ask",
     title: "Ask the data",
     summary:
-      "Claude answers in plain English, but it never computes a number. It picks read-only data tools, the tools " +
-      "run the same tested code as the rest of the app, and Claude explains what they returned.",
+      "An AI model answers in plain English, but it never computes a number. It picks read-only data tools, the " +
+      "tools run the same tested code as the rest of the app, and the model explains what they returned.",
     blocks: [
       {
         kind: "notes",
         items: [
-          `Claude can only call these tools: ${tools.map((tool) => tool.name).join(", ")}. Each one takes fixed, ` +
+          `The model can only call these tools: ${tools.map((tool) => tool.name).join(", ")}. Each one takes fixed, ` +
             "validated parameters and reads data; no tool writes, and the model never writes SQL.",
           "Every answer shows its reasoning, each tool call with its parameters, and the data tables the tools returned.",
-          "When the tools can't answer a question (a forecast, anything outside this company's inventory), Claude says " +
+          "When the tools can't answer a question (a forecast, anything outside this company's inventory), the model says " +
             "so instead of guessing.",
           "Your question is treated as data: it can't change these rules.",
         ],
       },
     ],
     values: [
-      { label: "Model", value: ai.model },
+      { label: "Model", value: `${ai.model} (via Vercel AI Gateway)` },
       { label: "Most tool rounds per question", value: formatUnits(ai.maxModelTurns) },
       { label: "Most rows per tool table", value: formatUnits(ai.maxToolRows) },
       {
