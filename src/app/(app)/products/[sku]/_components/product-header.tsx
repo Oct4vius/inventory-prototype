@@ -10,8 +10,8 @@ export function ProductHeader({ detail }: { detail: ProductDetail }) {
       title={product.name}
       description={
         <span className="tabular-nums">
-          {product.sku} · {product.category} · Class {abcClass} · {formatUsd(product.unitPrice)} price /{" "}
-          {formatUsd(product.unitCost)} standard cost
+          {product.sku} · {product.category} · Class {abcClass} · {formatUsd(product.unitPrice, { cents: true })} price /{" "}
+          {formatUsd(product.unitCost, { cents: true })} standard cost
         </span>
       }
       actions={

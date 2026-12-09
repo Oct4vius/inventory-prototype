@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDayCount, formatDaysOfCover, formatDecimal, formatPercent, formatUnits, formatUsd } from "./format";
+import { formatDate, formatDayCount, formatDaysOfCover, formatDecimal, formatPercent, formatSignedPercent, formatUnits, formatUsd } from "./format";
 
 describe("formatUsd", () => {
   it("rounds to whole dollars with separators", () => {
@@ -59,5 +59,20 @@ describe("formatDecimal", () => {
     expect(formatDecimal(1 - 0.7)).toBe("0.3");
     expect(formatDecimal(1.6448536)).toBe("1.6449");
     expect(formatDecimal(2)).toBe("2");
+  });
+});
+
+describe("formatUsd with cents", () => {
+  it("keeps two decimals for unit prices and costs", () => {
+    expect(formatUsd(25.92, { cents: true })).toBe("$25.92");
+    expect(formatUsd(28.8, { cents: true })).toBe("$28.80");
+  });
+});
+
+describe("formatSignedPercent", () => {
+  it("signs a change and prints a flat one as 0%", () => {
+    expect(formatSignedPercent(0.12)).toBe("+12%");
+    expect(formatSignedPercent(-0.08)).toBe("−8%");
+    expect(formatSignedPercent(0.003)).toBe("0%");
   });
 });

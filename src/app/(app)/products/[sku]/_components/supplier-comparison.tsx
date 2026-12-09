@@ -47,7 +47,7 @@ function columnsFor(detail: ProductDetail): DataTableColumn<SupplierOptionEvalua
       key: "quote",
       header: "Unit cost · MOQ",
       align: "right",
-      render: (option) => <Stacked main={formatUsd(option.unitCost)} sub={`MOQ ${formatUnits(option.moq)}`} />,
+      render: (option) => <Stacked main={formatUsd(option.unitCost, { cents: true })} sub={`MOQ ${formatUnits(option.moq)}`} />,
     },
     {
       key: "arrival",

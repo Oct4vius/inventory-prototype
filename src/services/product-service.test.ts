@@ -34,6 +34,8 @@ describe("ProductService.getDetail", () => {
     expect(detail.abcClass).toBe("A");
     expect(detail.excess).toMatchObject({ excessUnits: 800, cashTiedUpUsd: 3200 });
     expect(detail.demandStats?.units365d).toBe(3650);
+    expect(detail.webShare).toBeCloseTo(1000 / 3650);
+    expect(detail.trendChange).toBe(0);
   });
 
   it("shows open POs with their supplier, estimated arrival and days late", async () => {

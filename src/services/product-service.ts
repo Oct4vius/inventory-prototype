@@ -26,6 +26,10 @@ export type ProductDetail = {
   demand: DemandEstimate;
   /** Raw sales aggregates (e.g. units in the last 365 days, web share). */
   demandStats: DemandStats | null;
+  /** Share of the last 365 days' units sold on the website; null without sales. */
+  webShare: number | null;
+  /** Year-over-year change behind the forecast: trend factor − 1 (0 = flat or not enough history). */
+  trendChange: number;
   onHand: number;
   daysOfCover: number | null;
   projection: StockoutProjection;
@@ -65,12 +69,15 @@ export function createProductService({ readers, rules }: { readers: CatalogReade
         }))
         .sort((a, b) => a.estimatedArrival.localeCompare(b.estimatedArrival) || a.poNumber.localeCompare(b.poNumber));
 
+      const demandStats = catalog.demandStats.find((s) => s.sku === sku) ?? null;
       return {
         asOf: ctx.asOf,
         product: ctx.product,
         abcClass: classes[sku],
         demand: ctx.demand,
-        demandStats: catalog.demandStats.find((s) => s.sku === sku) ?? null,
+        demandStats,
+        webShare: demandStats && demandStats.units365d > 0 ? demandStats.webUnits365d / demandStats.units365d : null,
+        trendChange: ctx.demand.trendFactor - 1,
         onHand: ctx.position.onHand,
         daysOfCover: daysOfCover(ctx.position.onHand, ctx.demand.dailyUnits),
         projection: projectStockout(ctx, rules),

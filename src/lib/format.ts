@@ -11,6 +11,12 @@ const usdFormat = new Intl.NumberFormat(LOCALE, {
   currency: "USD",
   maximumFractionDigits: 0,
 });
+const usdCentsFormat = new Intl.NumberFormat(LOCALE, {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 const usdCompactFormat = new Intl.NumberFormat(LOCALE, {
   style: "currency",
   currency: "USD",
@@ -29,8 +35,9 @@ const dateWithYearFormat = new Intl.DateTimeFormat(LOCALE, {
   timeZone: "UTC",
 });
 
-/** $12,345 (or $12.3K with compact). */
-export function formatUsd(value: number, options: { compact?: boolean } = {}): string {
+/** $12,345 (or $12.3K with compact, $25.92 with cents: for unit prices and costs). */
+export function formatUsd(value: number, options: { compact?: boolean; cents?: boolean } = {}): string {
+  if (options.cents) return usdCentsFormat.format(value);
   return (options.compact ? usdCompactFormat : usdFormat).format(value);
 }
 
@@ -40,6 +47,13 @@ export function formatUnits(value: number): string {
 }
 
 /** 0.82 -> "82%". */
+/** "+12%" or "−8%": a change, always signed. Rounds like formatPercent ("0%" when flat). */
+export function formatSignedPercent(ratio: number): string {
+  const text = formatPercent(Math.abs(ratio));
+  if (text === "0%") return text;
+  return `${ratio > 0 ? "+" : "−"}${text}`;
+}
+
 export function formatPercent(ratio: number): string {
   return percentFormat.format(ratio);
 }
