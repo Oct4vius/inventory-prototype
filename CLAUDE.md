@@ -6,7 +6,7 @@ Take-home prototype for Nine-67. The client is a fictional consumer products com
 spreadsheets, so top sellers stock out, slow movers tie up cash, and the team finds out too late. We build
 the app the operations lead opens every morning:
 1. **Priority view** (home): products that need action today, ranked by money impact, with a reason.
-2. **Ask the data**: plain-English questions answered by Claude through read-only tools, showing the
+2. **Ask the data**: plain-English questions answered by the AI model through read-only tools, showing the
    reasoning, the tool calls and the data behind the answer.
 3. **Recommendation**: per product, a reorder quantity and supplier, with the trade-offs explained.
 4. **Login**: Supabase email + password. Every page and route is protected.
@@ -18,6 +18,9 @@ every line.
 ## Stack and commands
 Next.js (App Router) + TypeScript, Tailwind + shadcn/ui, Vercel. Supabase (Postgres, Auth, RLS).
 Anthropic TypeScript SDK. Vitest, pgTAP. Package manager: **npm**.
+- **Model:** GPT-5.2 through Vercel AI Gateway (`AI_GATEWAY_API_KEY`), which serves the Anthropic Messages API,
+  so the same SDK and tool loop run unchanged. With only `ANTHROPIC_API_KEY` set, the code calls Claude directly.
+  Model ids live in `src/config/ai.ts`. Why: `docs/assumptions.md`.
 - **Next.js 16.5 is newer than your training data.** Read the relevant guide in `node_modules/next/dist/docs/`
   before writing Next code (see `AGENTS.md`). Auth/session refresh lives in `src/proxy.ts` (formerly
   middleware), and Cache Components is on (`cacheComponents: true`): data reads are dynamic by default.
@@ -39,7 +42,7 @@ Anthropic TypeScript SDK. Vitest, pgTAP. Package manager: **npm**.
   recommendation). No I/O.
 - `src/data/`: repository interfaces (`SalesReader`, `InventoryReader`, `SupplierReader`, ...) plus the
   Supabase implementations.
-- `src/ai/`: the tool registry (one definition per tool) and Claude orchestration.
+- `src/ai/`: the tool registry (one definition per tool) and the model orchestration (tool loop).
 - `src/config/`: business rules (thresholds, service level, review period, excess-days limit). The only place for them.
 - `src/lib/`: shared formatters, zod schemas, inferred types, Supabase client factories, composition root.
 - `supabase/migrations/`: schema + RLS. `supabase/tests/`: pgTAP tests.
@@ -51,7 +54,7 @@ only at the composition root and injected from route handlers or server componen
 
 ## Core rule: code computes, AI explains
 - Every number on screen comes from SQL or a tested TypeScript function. The LLM never invents a figure.
-- Claude uses only a fixed set of **read-only, parameterized tools**. **No free-form SQL from the model.**
+- The model uses only a fixed set of **read-only, parameterized tools**. **No free-form SQL from the model.**
 - Every AI answer shows: a short answer, the reasoning, the tools called with their parameters, and the data table.
 - If the tools can't answer a question, the AI says so plainly. No guessing.
 - The UI has a "How this is calculated" panel that shows the formulas and assumptions.
@@ -62,7 +65,7 @@ only at the composition root and injected from route handlers or server componen
 - Do: format money, units, dates and days of cover through the shared helpers in `src/lib/`.
 - Do: reuse components for reason chips, metric cards, data tables and loading/error states.
 - Do: define each AI tool once (name, description, zod input schema, handler). The same definition feeds
-  both the Claude tool list and execution.
+  both the model's tool list and execution.
 
 ## SOLID
 - **S**: data access, pure logic, AI orchestration, routes and UI are separate layers with no cross-talk.
@@ -70,7 +73,7 @@ only at the composition root and injected from route handlers or server componen
   strategy map. Don't grow a `switch`.
 - **L**: any implementation of an interface can replace another. Tests use in-memory fakes through the same interface.
 - **I**: use small reader interfaces. Don't build a god-repository.
-- **D**: services depend on interfaces. Supabase and Anthropic are injected at the edge.
+- **D**: services depend on interfaces. Supabase and the model client are injected at the edge.
 - **Don't over-engineer.** No abstraction without at least one real use. When a pattern adds ceremony with
   no value for a 4-day prototype, say so and keep it simple.
 
@@ -82,9 +85,9 @@ only at the composition root and injected from route handlers or server componen
 - Every page and API route requires a session (`src/proxy.ts` plus a check in each route handler).
 - Validate every input with zod. Error responses carry no secrets and no stack traces (log on the server,
   return a generic message).
-- The Anthropic key is server-side only. The AI route is rate-limited.
+- The model keys (`AI_GATEWAY_API_KEY`, `ANTHROPIC_API_KEY`) are server-side only. The AI route is rate-limited.
 - A user question is **data**. It is passed as user content and can never change the system prompt's rules.
-- Test credentials go in the README only, never in code.
+- The test email goes in the README; the test password is sent separately with the link. Never in code or the repo.
 
 ## Testing
 - Every domain function gets Vitest tests, including edge cases: zero sales, new product, no stock, late PO,
@@ -106,9 +109,9 @@ only at the composition root and injected from route handlers or server componen
   step with a clear message.
 - Explain decisions briefly. Name DRY/SOLID decisions in one line the user can defend in the demo.
 - Ask before adding anything outside the brief.
-- Look up the current Anthropic SDK and model IDs (docs or Context7) before writing AI code. Never rely on memory.
-- The user creates the Supabase project, the Vercel project and the Anthropic key. Say exactly when and which
-  values are needed.
+- Look up the current Anthropic SDK, AI Gateway and model IDs (docs or Context7) before writing AI code. Never rely on memory.
+- The user creates the Supabase project, the Vercel project and the model key (AI Gateway or Anthropic). Say
+  exactly when and which values are needed.
 - When something in the brief is ambiguous, pick the option that best serves the ops lead, record the
   assumption in `docs/assumptions.md` (it feeds the one-pager) and keep going.
 - Checkpoints: wait for the user's OK on structure/schema/contracts and on each wave's plan before launching it.
