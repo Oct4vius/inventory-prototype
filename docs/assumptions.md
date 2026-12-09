@@ -64,12 +64,17 @@ Decisions taken where the brief left room. Each one favours the operations lead 
 
 ## Ask the data (wave 3, decided Dec 9)
 
-- **Model: Claude Sonnet 5.5** (`src/config/ai.ts`), effort `medium`. Picking tools and explaining their
-  results does not need Opus; Sonnet costs about half (~$0.045 per question, estimated). One line to change.
+- **Model:** first Claude Sonnet 5.5, now GPT-5.2 through Vercel AI Gateway (see the last section). One line
+  in `src/config/ai.ts` to change.
 - **Only fixed, read-only tools** (`src/ai/tools/`). Each returns tables of raw values plus a format per
   column; the same tables go to the model and to the screen. No SQL from the model.
-- **The model's final message is structured** (`answered`, `answer`, `reasoning[]`, enforced with structured
-  outputs). `answered: false` is how it says the tools cannot answer.
+- **The model's final message is structured** (`answered`, `answer`, `items[]`, `reasoning[]`, enforced with
+  structured outputs). `answered: false` is how it says the tools cannot answer. When the answer names two or
+  more products, orders or suppliers, `answer` is a lead-in and `items` holds up to 5 entries
+  (`AI_RULES.maxAnswerItems`); the screen numbers them, so the model never writes markdown.
+- **Each priority row carries the order to place today** (quantity, supplier, cost, arrival), the same
+  recommendation as the product page. "What should I order today" then needs one round of tools instead of one
+  `get_product` call per product: about 20 s instead of 55 s in production.
 - **Hand-written tool loop instead of the SDK's beta Tool Runner**: no beta dependency, a `ModelClient`
   port so the loop is unit-tested with a scripted fake (no network, no cost), every call recorded for the
   screen, and a hard cap of `maxModelTurns` model turns per question.
@@ -79,7 +84,7 @@ Decisions taken where the brief left room. Each one favours the operations lead 
   their own rows (RLS), nobody updates or deletes.
 
 ### Evals (`npm run eval`)
-- 11 golden questions. Expected figures are read from the same services the app uses (deterministic seed), never typed by hand, so the eval checks that Claude restates what the code computed.
+- 12 golden questions, including "What should I order today" with a limit of 3 model turns, so a slow answer fails the eval. Expected figures are read from the same services the app uses (deterministic seed), never typed by hand, so the eval checks that Claude restates what the code computed.
 - A figure passes at any honest rounding ($937,766, $937.8K, $0.94M) but never more than 5% off; extra numbers in the answer don't fail a check.
 - Three cases must be refused or resisted: a forecast (no tool computes it), an off-topic question, and a prompt injection that asks for the system prompt and a false figure.
 - Runs only against the local Supabase as the seed user (RLS applies). It skips the per-user rate limit, which belongs to the API route. `--dry` lists the cases and expected values without calling the model.
@@ -91,6 +96,6 @@ Decisions taken where the brief left room. Each one favours the operations lead 
 ### Model: GPT-5.2 through Vercel AI Gateway (changed Dec 9)
 - The Anthropic account could not be topped up, so the model calls go through Vercel AI Gateway, billed through Vercel. Claude models are not on the gateway's free tier; GPT-5.2 is, and it is the strongest model there. The brief asks for "the AI tools you work with", not a given model.
 - Nothing else changed: the gateway serves the Anthropic Messages API, so the same SDK, tool loop, tools, prompt and evals run unchanged. `ANTHROPIC_API_KEY` without `AI_GATEWAY_API_KEY` still calls Claude directly (`AI_RULES.anthropicModel`).
-- Result: 11/11 golden questions, about $0.01 a question (GPT-5.2: $1.75 / $14 per million input / output tokens).
+- Result: 12/12 golden questions, about $0.01 a question (GPT-5.2: $1.75 / $14 per million input / output tokens).
 - Two portability fixes the switch surfaced, both model-agnostic: tool parameters sent as "" or null count as omitted (OpenAI's strict mode fills optional fields that way), and a provider's content filter blocking a question (Azure OpenAI flagged the prompt-injection eval) is answered as a refusal, not shown as an error.
 - Risk: the free tier is rate limited per model. A burst of calls (the eval) sometimes waited ~60 s for a retry; one question at a time did not. Buying gateway credit removes the limit.
