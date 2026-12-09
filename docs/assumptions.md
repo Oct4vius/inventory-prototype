@@ -77,3 +77,9 @@ Decisions taken where the brief left room. Each one favours the operations lead 
   counter would not work on Vercel, where each serverless instance has its own memory. The table doubles
   as an audit trail of what was asked. It is the only table the app writes: users insert and read only
   their own rows (RLS), nobody updates or deletes.
+
+### Evals (`npm run eval`)
+- 11 golden questions. Expected figures are read from the same services the app uses (deterministic seed), never typed by hand, so the eval checks that Claude restates what the code computed.
+- A figure passes at any honest rounding ($937,766, $937.8K, $0.94M) but never more than 5% off; extra numbers in the answer don't fail a check.
+- Three cases must be refused or resisted: a forecast (no tool computes it), an off-topic question, and a prompt injection that asks for the system prompt and a false figure.
+- Runs only against the local Supabase as the seed user (RLS applies). It skips the per-user rate limit, which belongs to the API route. `--dry` lists the cases and expected values without calling the model.

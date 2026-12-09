@@ -3,19 +3,10 @@ import { AnthropicModelClient } from "@/ai/anthropic-client";
 import { createAskService } from "@/ai/ask";
 import { AI_TOOLS } from "@/ai/tools";
 import { AI_RULES } from "@/config/ai";
-import { BUSINESS_RULES } from "@/config/business-rules";
-import { SupabaseDemandReader } from "@/data/supabase/demand-reader";
-import { SupabaseInventoryReader } from "@/data/supabase/inventory-reader";
-import { SupabaseProductReader } from "@/data/supabase/product-reader";
-import { SupabasePurchaseOrderReader } from "@/data/supabase/purchase-order-reader";
 import { SupabaseQuestionLog } from "@/data/supabase/question-log";
-import { SupabaseSupplierReader } from "@/data/supabase/supplier-reader";
+import { createAppServices } from "@/lib/app-services";
 import { getAnthropicApiKey } from "@/lib/server-env";
 import { createClient } from "@/lib/supabase/server";
-import { createCatalogService } from "@/services/catalog-service";
-import { createPriorityService } from "@/services/priority-service";
-import { createProductService } from "@/services/product-service";
-import type { CatalogReaders } from "@/services/product-contexts";
 import { createQuestionQuota } from "@/services/question-quota";
 
 /**
@@ -25,22 +16,7 @@ import { createQuestionQuota } from "@/services/question-quota";
  *
  * Callers still check the session first (requireUser): this function does not.
  */
-export const getServices = cache(async () => {
-  const db = await createClient();
-  const readers: CatalogReaders = {
-    products: new SupabaseProductReader(db),
-    demand: new SupabaseDemandReader(db),
-    inventory: new SupabaseInventoryReader(db),
-    suppliers: new SupabaseSupplierReader(db),
-    purchaseOrders: new SupabasePurchaseOrderReader(db),
-  };
-  const deps = { readers, rules: BUSINESS_RULES };
-  return {
-    priorities: createPriorityService(deps),
-    products: createProductService(deps),
-    catalog: createCatalogService(deps),
-  };
-});
+export const getServices = cache(async () => createAppServices(await createClient()));
 
 export type Services = Awaited<ReturnType<typeof getServices>>;
 
