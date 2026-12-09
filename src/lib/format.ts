@@ -19,6 +19,7 @@ const usdCompactFormat = new Intl.NumberFormat(LOCALE, {
 });
 const unitsFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const percentFormat = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 0 });
+const decimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 4 });
 // Dates are calendar days: format in UTC so the day never shifts with the viewer's timezone.
 const dateFormat = new Intl.DateTimeFormat(LOCALE, { month: "short", day: "numeric", timeZone: "UTC" });
 const dateWithYearFormat = new Intl.DateTimeFormat(LOCALE, {
@@ -44,6 +45,11 @@ export function formatPercent(ratio: number): string {
 }
 
 /** "2026-12-21" -> "Dec 21" (or "Dec 21, 2026" with year). */
+/** A plain number with up to 4 decimals and no float noise: 0.3 (not 0.30000000000000004), 1.6449. For weights, limits and z. */
+export function formatDecimal(value: number): string {
+  return decimalFormat.format(value);
+}
+
 export function formatDate(isoDate: string, options: { withYear?: boolean } = {}): string {
   const [year, month, day] = isoDate.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));

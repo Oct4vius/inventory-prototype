@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDayCount, formatDaysOfCover, formatPercent, formatUnits, formatUsd } from "./format";
+import { formatDate, formatDayCount, formatDaysOfCover, formatDecimal, formatPercent, formatUnits, formatUsd } from "./format";
 
 describe("formatUsd", () => {
   it("rounds to whole dollars with separators", () => {
@@ -51,5 +51,13 @@ describe("formatDayCount", () => {
     expect(formatDayCount(19)).toBe("19 days");
     expect(formatDayCount(0)).toBe("0 days");
     expect(formatDayCount(2.45)).toBe("2 days");
+  });
+});
+
+describe("formatDecimal", () => {
+  it("prints up to 4 decimals without float noise", () => {
+    expect(formatDecimal(1 - 0.7)).toBe("0.3");
+    expect(formatDecimal(1.6448536)).toBe("1.6449");
+    expect(formatDecimal(2)).toBe("2");
   });
 });

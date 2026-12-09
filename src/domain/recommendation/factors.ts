@@ -22,7 +22,7 @@ export const lostMarginFactor: SupplierCostFactor = {
   label: "Expected lost margin",
   explanation:
     "Units of demand we cannot serve before this order arrives × gross margin per unit " +
-    "(unit price − standard cost). A slower supplier means more days without stock.",
+    "(unit price − standard cost, never below 0). A slower supplier means more days without stock.",
   costUsd: (option, ctx) =>
     option.unitsShortBeforeArrival * Math.max(0, ctx.product.unitPrice - ctx.product.unitCost),
 };

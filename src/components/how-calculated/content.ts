@@ -6,7 +6,7 @@
 import type { BusinessRules } from "@/config/business-rules";
 import type { FindingTone, PriorityRule, SupplierCostFactor } from "@/domain/contracts";
 import { zScore } from "@/domain/inventory";
-import { formatDayCount, formatDaysOfCover, formatPercent, formatUnits } from "@/lib/format";
+import { formatDayCount, formatDaysOfCover, formatDecimal, formatPercent, formatUnits } from "@/lib/format";
 
 /** Which explanation to open first: the home page's ranking, or a product's reorder recommendation. */
 export type HowCalculatedTopic = "priorities" | "recommendation";
@@ -39,10 +39,6 @@ export const TOPIC_SECTION: Record<HowCalculatedTopic, SectionId> = {
   priorities: "priority",
   recommendation: "reorder",
 };
-
-// lib/format has no decimal formatter; weights, clamps and z need a few decimals.
-const decimalFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
-const formatDecimal = (value: number) => decimalFormat.format(value);
 
 /** Every section, in reading order. Registries are passed in so a new rule or factor shows up by itself. */
 export function buildSections(

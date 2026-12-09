@@ -32,9 +32,10 @@ export const stockoutRule: PriorityRule = {
   label: "Stock-out risk",
   tone: "critical",
   explanation:
-    "Stock runs out on as-of date + on hand ÷ daily demand. The next delivery is the nearest open PO, " +
-    "pushed back by the supplier's average delay, or, with no open PO, an order placed today with the " +
-    "fastest supplier. With no supplier on file, one review period without stock is assumed. " +
+    "Stock runs out on as-of date + whole days of cover (on hand ÷ daily demand, rounded down). The next " +
+    "delivery is the nearest open PO, pushed back by the supplier's average delay, or, with no open PO, an " +
+    "order placed today with the fastest supplier. With no open PO and no supplier on file, one review " +
+    "period without stock is assumed. " +
     "Revenue at risk = daily demand × days without stock × unit price.",
   evaluate(ctx, rules) {
     const p = projectStockout(ctx, rules);

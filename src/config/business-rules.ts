@@ -5,6 +5,10 @@
  * can display exactly what the code uses.
  */
 export const BUSINESS_RULES = {
+  /**
+   * The window lengths (28, 90, 365-day lag) are also the windows of the v_product_demand view:
+   * SQL sums the units, TypeScript divides. Change both together (a new migration).
+   */
   demand: {
     /** Recent window, in days, used for the average daily demand. */
     shortWindowDays: 28,
