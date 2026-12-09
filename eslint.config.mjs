@@ -34,12 +34,47 @@ const pureLayerRestrictions = {
   ],
 };
 
+// Services depend on interfaces (src/data/ports), never on an implementation or a framework:
+// the concrete readers are wired only in src/lib/composition.ts. Tests may use @/data/fakes.
+const serviceLayerRestrictions = {
+  "no-restricted-imports": [
+    "error",
+    {
+      patterns: [
+        {
+          group: [
+            "@supabase/*",
+            "@anthropic-ai/*",
+            "react",
+            "react-dom",
+            "next",
+            "next/*",
+            "@/app/*",
+            "@/components/*",
+            "@/ai/*",
+            "@/data/supabase/*",
+            "@/lib/supabase/*",
+            "@/lib/composition",
+            "@/lib/env",
+          ],
+          message:
+            "src/services depends on interfaces only; implementations are wired in src/lib/composition.ts (see CLAUDE.md).",
+        },
+      ],
+    },
+  ],
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
     files: ["src/domain/**/*.ts", "src/config/**/*.ts"],
     rules: pureLayerRestrictions,
+  },
+  {
+    files: ["src/services/**/*.ts"],
+    rules: serviceLayerRestrictions,
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

@@ -3,7 +3,8 @@
  * Logs counts, revenue and timing only: never keys, passwords or emails.
  */
 import { formatUsd } from "@/lib/format";
-import { aggregateDemand, revenueBySku } from "./aggregate";
+import { annualRevenueBySku } from "@/domain/abc";
+import { aggregateDemand, toProduct } from "./aggregate";
 import { getSeedEnv } from "./env";
 import { generate, SEED } from "./generate";
 import { createSeedClient, ensureTestUser, writeSeedData } from "./write";
@@ -14,7 +15,7 @@ async function main(): Promise<void> {
 
   const data = generate({ asOf: env.asOf, seed: SEED });
   const demand = aggregateDemand(data.products.map((p) => p.sku), data.salesDaily, env.asOf);
-  const revenue = Object.values(revenueBySku(data.products, demand)).reduce((sum, r) => sum + r, 0);
+  const revenue = Object.values(annualRevenueBySku(data.products.map(toProduct), [...demand.values()])).reduce((sum, r) => sum + r, 0);
   console.log(`Generated data as of ${env.asOf} (seed ${SEED}) in ${Date.now() - started} ms`);
 
   const client = createSeedClient(env);

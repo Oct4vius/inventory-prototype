@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { BUSINESS_RULES as rules } from "@/config/business-rules";
-import { abcClasses } from "@/domain/abc";
+import { abcClasses, annualRevenueBySku } from "@/domain/abc";
 import type { PriorityItem, ProductContext } from "@/domain/contracts";
 import { addDays, daysBetween } from "@/domain/dates";
 import { excessStock } from "@/domain/excess";
@@ -14,7 +14,7 @@ import {
   aggregateDemand,
   aggregateSupplierStats,
   buildProductContexts,
-  revenueBySku,
+  toProduct,
 } from "./aggregate";
 import { LATE_SUPPLIER_CODE, LEAD_DAYS, supplierByCode } from "./catalog";
 import { generate, SEED, type SeedData } from "./generate";
@@ -51,7 +51,7 @@ beforeAll(() => {
   contexts = new Map(buildProductContexts(data, AS_OF, rules).map((c) => [c.product.sku, c]));
   demand = aggregateDemand(data.products.map((p) => p.sku), data.salesDaily, AS_OF);
   priorities = rankPriorities([...contexts.values()], rules);
-  const classes = abcClasses(revenueBySku(data.products, demand), rules);
+  const classes = abcClasses(annualRevenueBySku(data.products.map(toProduct), [...demand.values()]), rules);
   aClass = new Set(Object.keys(classes).filter((sku) => classes[sku] === "A"));
 }, 60_000);
 
@@ -140,7 +140,7 @@ describe("sales", () => {
   });
 
   it("last-365-day revenue is $80M +-5%, with the top 20% of products at 75-80%", () => {
-    const revenue = Object.values(revenueBySku(data.products, demand)).sort((a, b) => b - a);
+    const revenue = Object.values(annualRevenueBySku(data.products.map(toProduct), [...demand.values()])).sort((a, b) => b - a);
     const total = revenue.reduce((sum, r) => sum + r, 0);
     expect(total).toBeGreaterThan(76_000_000);
     expect(total).toBeLessThan(84_000_000);

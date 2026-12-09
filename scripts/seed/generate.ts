@@ -1,6 +1,7 @@
 import { BUSINESS_RULES } from "@/config/business-rules";
 import type { TablesInsert } from "@/lib/database.types";
-import { aggregateDemand, aggregateSupplierStats, reliabilityByCode } from "./aggregate";
+import { reliabilityByCode } from "@/domain/product-context";
+import { aggregateDemand, aggregateSupplierStats } from "./aggregate";
 import { SUPPLIERS } from "./catalog";
 import { planInventory } from "./inventory";
 import { buildProductPlans } from "./products";

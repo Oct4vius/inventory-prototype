@@ -1,4 +1,5 @@
 import type { BusinessRules } from "@/config/business-rules";
+import type { DemandStats, Product } from "./model";
 
 export type AbcClass = "A" | "B" | "C";
 
@@ -26,4 +27,10 @@ export function abcClasses(
     cumulative += revenue;
   }
   return classes;
+}
+
+/** Revenue of the last 365 days per sku: units sold × list price (0 without sales). The input of abcClasses. */
+export function annualRevenueBySku(products: Product[], demandStats: DemandStats[]): Record<string, number> {
+  const units = new Map(demandStats.map((s) => [s.sku, s.units365d]));
+  return Object.fromEntries(products.map((p) => [p.sku, (units.get(p.sku) ?? 0) * p.unitPrice]));
 }

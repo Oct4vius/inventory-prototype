@@ -1,7 +1,6 @@
 import type { BusinessRules } from "@/config/business-rules";
-import type { ProductContext, SupplierReliability } from "@/domain/contracts";
+import type { ProductContext } from "@/domain/contracts";
 import { daysBetween } from "@/domain/dates";
-import { estimateDemand } from "@/domain/demand";
 import type {
   DemandStats,
   OpenPurchaseOrder,
@@ -9,7 +8,7 @@ import type {
   ProductSupplierOption,
   SupplierPoStats,
 } from "@/domain/model";
-import { supplierReliability } from "@/domain/supplier";
+import { assembleProductContexts } from "@/domain/product-context";
 import type { TablesInsert } from "@/lib/database.types";
 
 /**
@@ -129,23 +128,7 @@ export function aggregateSupplierStats(
   });
 }
 
-/** Reliability per supplier code, through the real domain function. */
-export function reliabilityByCode(
-  stats: SupplierPoStats[],
-  rules: BusinessRules,
-): Record<string, SupplierReliability> {
-  return Object.fromEntries(stats.map((s) => [s.code, supplierReliability(s, rules)]));
-}
-
-/** Revenue of the last 365 days per sku (units x list price), the input of abcClasses. */
-export function revenueBySku(
-  products: TablesInsert<"products">[],
-  demand: Map<string, DemandStats>,
-): Record<string, number> {
-  return Object.fromEntries(products.map((p) => [p.sku, demand.get(p.sku)!.units365d * p.unit_price]));
-}
-
-/** The full seed dataset as the app will see it: one ProductContext per product. */
+/** The full seed dataset as the app will see it: one ProductContext per product, built by the domain. */
 export function buildProductContexts(
   data: {
     suppliers: TablesInsert<"suppliers">[];
@@ -158,21 +141,17 @@ export function buildProductContexts(
   asOf: string,
   rules: BusinessRules,
 ): ProductContext[] {
-  const demand = aggregateDemand(data.products.map((p) => p.sku), data.salesDaily, asOf);
-  const reliability = reliabilityByCode(aggregateSupplierStats(data.suppliers, data.purchaseOrders, asOf), rules);
-  const supplierNames = Object.fromEntries(data.suppliers.map((s) => [s.code, s.name]));
-  const onHand = new Map(data.inventory.map((row) => [row.sku, row.on_hand]));
-
-  return data.products.map((row) => ({
-    asOf,
-    product: toProduct(row),
-    demand: estimateDemand(demand.get(row.sku)!, asOf, rules),
-    position: { sku: row.sku, onHand: onHand.get(row.sku) ?? 0, asOf },
-    openPOs: data.purchaseOrders
-      .filter((po) => po.sku === row.sku && po.status === "open")
-      .map(toOpenPurchaseOrder),
-    options: data.productSuppliers.filter((o) => o.sku === row.sku).map(toOption),
-    reliability,
-    supplierNames,
-  }));
+  const products = data.products.map(toProduct);
+  return assembleProductContexts(
+    {
+      asOf,
+      products,
+      demandStats: [...aggregateDemand(products.map((p) => p.sku), data.salesDaily, asOf).values()],
+      positions: data.inventory.map((row) => ({ sku: row.sku, onHand: row.on_hand, asOf })),
+      options: data.productSuppliers.map(toOption),
+      openPOs: data.purchaseOrders.filter((po) => po.status === "open").map(toOpenPurchaseOrder),
+      supplierStats: aggregateSupplierStats(data.suppliers, data.purchaseOrders, asOf),
+    },
+    rules,
+  );
 }
