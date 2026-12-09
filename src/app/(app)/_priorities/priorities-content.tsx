@@ -56,8 +56,8 @@ export async function PrioritiesContent({ searchParams }: Pick<PageProps<"/">, "
         }
       />
 
-      {/* Opacity only (no movement), so it stays calm and is fine with reduced motion. */}
-      <div className="flex animate-in flex-col gap-8 duration-200 fade-in">
+      {/* No entry animation: a filter click re-renders this, and that happens many times a day. */}
+      <div className="flex flex-col gap-8">
         {/* The cards always show the whole picture; the filter narrows the table only. */}
         <div className={METRIC_GRID}>
           <MetricCard
