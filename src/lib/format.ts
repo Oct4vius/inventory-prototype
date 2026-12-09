@@ -95,18 +95,21 @@ export const EMPTY_CELL = "—";
 const CELL_FORMATTERS: Record<Exclude<ColumnFormat, "text" | "date">, (value: number) => string> = {
   usd: (value) => formatUsd(value),
   units: formatUnits,
-  days: formatDaysOfCover,
+  /** Days of cover: rounded down, 999+ when huge. */
+  cover: formatDaysOfCover,
+  /** A plain count of days (lead time, days late, payment terms). */
+  days: formatDayCount,
   percent: formatPercent,
   decimal: formatDecimal,
 };
 
 /**
  * One cell of a tool table ("Ask the data"), formatted by its column format.
- * null is always "—" (even for days, where null would otherwise read "No demand").
+ * null is "—", except in a cover column, where null means no demand (as everywhere in the app).
  * A value of the wrong type for its format is printed as is rather than throwing.
  */
 export function formatCell(value: Cell, format: ColumnFormat): string {
-  if (value === null) return EMPTY_CELL;
+  if (value === null) return format === "cover" ? formatDaysOfCover(null) : EMPTY_CELL;
   if (format === "text") return String(value);
   if (format === "date") {
     // Only a calendar date (or a timestamp that starts with one) is reformatted; anything else shows as is.

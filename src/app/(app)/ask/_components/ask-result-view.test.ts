@@ -24,16 +24,19 @@ describe("AskResultView", () => {
     expect(html).toContain("list_priorities");
     expect(html).toMatch(/reason:<\/span><span[^>]*>stock-out-risk/);
     expect(html).toMatch(/limit:<\/span><span[^>]*>5/);
-    expect(html).toContain("Get product detail");
-    expect(html).toContain("1 table, 3 rows");
+    expect(html).toContain("Get product");
+    expect(html).toContain("2 tables, 4 rows");
+    expect(html).toContain("1 table, 1 row");
   });
 
   it("formats every cell through formatCell and right-aligns figures", () => {
     const html = render(STOCKOUT_RESULT);
-    for (const text of ["$937,766", "1,840", "7 days", "Dec 30, 2026", "35%", "—", "Data as of Dec 8, 2026."]) {
+    // usd, units, cover (7.4 -> 7 days), date, percent, null -> dash, days (6.4 -> 6 days, 15 days).
+    for (const text of ["$937,766", "1,840", ">7 days<", "Dec 30, 2026", "35%", ">—<", ">6 days<", ">15 days<"]) {
       expect(html).toContain(text);
     }
-    expect(html).toMatch(/text-right[^>]*>Revenue at risk/);
+    expect(html).toContain("Data as of 2026-12-08.");
+    expect(html).toMatch(/text-right[^>]*>Impact/);
   });
 
   it("links rows that name a product to the product page", () => {

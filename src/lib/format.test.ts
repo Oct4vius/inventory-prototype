@@ -78,16 +78,27 @@ describe("formatSignedPercent", () => {
 });
 
 describe("formatCell", () => {
-  it("prints null as a dash in every format, even days", () => {
+  it("prints null as a dash in every format except cover", () => {
     for (const format of ["text", "usd", "units", "days", "date", "percent", "decimal"] as const) {
       expect(formatCell(null, format)).toBe("—");
     }
   });
-  it("maps each format to its shared helper", () => {
+  it("prints days of cover like the rest of the app: rounded down, null is no demand, capped", () => {
+    expect(formatCell(7.9, "cover")).toBe("7 days");
+    expect(formatCell(1, "cover")).toBe("1 day");
+    expect(formatCell(null, "cover")).toBe("No demand");
+    expect(formatCell(5000, "cover")).toBe("999+ days");
+  });
+  it("prints a plain day count rounded, with no cap and no 'No demand'", () => {
+    expect(formatCell(7.6, "days")).toBe("8 days");
+    expect(formatCell(1, "days")).toBe("1 day");
+    expect(formatCell(0, "days")).toBe("0 days");
+    expect(formatCell(1200, "days")).toBe("1200 days");
+    expect(formatCell(null, "days")).toBe("—");
+  });
+  it("maps each other format to its shared helper", () => {
     expect(formatCell(937766.4, "usd")).toBe("$937,766");
     expect(formatCell(1234.4, "units")).toBe("1,234");
-    expect(formatCell(7.9, "days")).toBe("7 days");
-    expect(formatCell(5000, "days")).toBe("999+ days");
     expect(formatCell("2026-12-21", "date")).toBe("Dec 21, 2026");
     expect(formatCell(0.35, "percent")).toBe("35%");
     expect(formatCell(1.6448536, "decimal")).toBe("1.6449");

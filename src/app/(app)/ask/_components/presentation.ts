@@ -48,6 +48,7 @@ export const COLUMN_ALIGN: Record<ColumnFormat, "left" | "right"> = {
   text: "left",
   usd: "right",
   units: "right",
+  cover: "right",
   days: "right",
   date: "right",
   percent: "right",
