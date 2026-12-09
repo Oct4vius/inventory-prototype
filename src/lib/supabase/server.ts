@@ -37,14 +37,23 @@ export async function createClient() {
 export type CurrentUser = { id: string; email: string };
 
 /**
- * The signed-in user, or a redirect to /login.
- * getClaims() verifies the JWT signature, so a forged cookie is rejected.
- * Call it close to the data: layouts, pages, route handlers and server actions.
+ * The signed-in user, or null. getClaims() verifies the JWT signature, so a forged cookie is
+ * rejected. For route handlers, which answer 401 instead of redirecting.
  */
-export async function requireUser(): Promise<CurrentUser> {
+export async function getCurrentUser(): Promise<CurrentUser | null> {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  if (!claims) redirect("/login");
+  if (!claims) return null;
   return { id: claims.sub, email: claims.email ?? "" };
+}
+
+/**
+ * The signed-in user, or a redirect to /login.
+ * Call it close to the data: layouts, pages and server actions.
+ */
+export async function requireUser(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return user;
 }
