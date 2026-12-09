@@ -5,7 +5,7 @@ import { MetricCard } from "@/components/metric-card";
 import { getServices } from "@/lib/composition";
 import { formatDate, formatDayCount, formatUnits, formatUsd } from "@/lib/format";
 import { requireUser } from "@/lib/supabase/server";
-import { ORDER_COLUMNS, PRIORITY_COLUMNS, productHref } from "./columns";
+import { ORDER_COLUMNS, priorityColumns, productHref } from "./columns";
 import {
   METRIC_GRID,
   NEEDS_ACTION,
@@ -87,7 +87,7 @@ export async function PrioritiesContent({ searchParams }: Pick<PageProps<"/">, "
         >
           <DataTable
             caption={`Products that need action${reasonLabel ? ` (${reasonLabel})` : ""}, highest money impact first`}
-            columns={PRIORITY_COLUMNS}
+            columns={priorityColumns(reason)}
             rows={rows}
             getRowKey={(item) => item.sku}
             getRowHref={productHref}

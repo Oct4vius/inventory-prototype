@@ -1,7 +1,7 @@
 "use client";
 
 import { Calculator, ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { ReasonChip } from "@/components/reason-chip";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,17 +19,21 @@ import type { Block, Section } from "./content";
  * so no domain function or rule object is shipped to the browser.
  */
 export function HowCalculatedSheet({ sections }: { sections: Section[] }) {
+  const bodyRef = useRef<HTMLDivElement>(null);
   return (
     <Sheet>
-      <SheetTrigger render={<Button variant="outline" size="sm" />}>
+      <SheetTrigger render={<Button variant="outline" size="sm" className="transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]" />}>
         <Calculator data-icon="inline-start" />
         How this is calculated
       </SheetTrigger>
       <SheetContent
         side="right"
-        // Wider than the default for formulas. Drawer curve on enter, quicker exit;
-        // with reduced motion the sheet only fades.
-        className="gap-0 duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:duration-200 data-[side=right]:sm:max-w-xl motion-reduce:translate-x-0! motion-reduce:transition-opacity"
+        // Opened with the mouse, focus goes to the scrollable body (no focus ring on the first
+        // section, and arrow keys scroll). Opened with the keyboard, the default: first control.
+        initialFocus={(openType) => (openType === "keyboard" ? true : bodyRef.current)}
+        // Wider than the default for formulas. Drawer curve on enter (250ms), quicker exit (150ms);
+        // only translate and opacity animate (GPU). With reduced motion the sheet only fades.
+        className="gap-0 duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:duration-150 data-ending-style:ease-out data-[side=right]:sm:max-w-xl motion-reduce:translate-x-0! motion-reduce:transition-opacity"
       >
         <SheetHeader className="border-b px-6 pt-5 pr-14 pb-4">
           <SheetTitle className="text-lg">How this is calculated</SheetTitle>
@@ -38,7 +42,7 @@ export function HowCalculatedSheet({ sections }: { sections: Section[] }) {
             The AI explains the numbers; it never computes them.
           </SheetDescription>
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-6">
+        <div ref={bodyRef} tabIndex={-1} className="flex-1 overflow-y-auto overscroll-contain px-6 outline-none">
           {sections.map((section, index) => (
             <SectionPanel key={section.id} section={section} defaultOpen={index === 0} />
           ))}

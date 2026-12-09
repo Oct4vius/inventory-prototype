@@ -3,15 +3,16 @@
  * Pure: every number comes from the rules passed in, every rule/factor text from its registry,
  * so the panel always shows exactly what the code uses.
  */
+import type { AiRules } from "@/config/ai";
 import type { BusinessRules } from "@/config/business-rules";
 import type { FindingTone, PriorityRule, SupplierCostFactor } from "@/domain/contracts";
 import { zScore } from "@/domain/inventory";
 import { formatDayCount, formatDaysOfCover, formatDecimal, formatPercent, formatUnits } from "@/lib/format";
 
-/** Which explanation to open first: the home page's ranking, or a product's reorder recommendation. */
-export type HowCalculatedTopic = "priorities" | "recommendation";
+/** Which explanation to open first: the home page's ranking, a product's reorder recommendation, or how "Ask the data" answers. */
+export type HowCalculatedTopic = "priorities" | "recommendation" | "ask";
 
-export type SectionId = "data" | "demand" | "supplier" | "safety-stock" | "priority" | "reorder" | "abc";
+export type SectionId = "data" | "demand" | "supplier" | "safety-stock" | "priority" | "reorder" | "abc" | "ask";
 
 export type Formula = { name: string; expression: string };
 
@@ -38,6 +39,7 @@ export type Section = {
 export const TOPIC_SECTION: Record<HowCalculatedTopic, SectionId> = {
   priorities: "priority",
   recommendation: "reorder",
+  ask: "ask",
 };
 
 /** Every section, in reading order. Registries are passed in so a new rule or factor shows up by itself. */
@@ -362,6 +364,43 @@ export function buildSections(
       source: "src/domain/abc.ts",
     },
   ];
+}
+
+/**
+ * How "Ask the data" answers. The tool names come from the tool registry and the limits from
+ * AI_RULES, so a new tool or a new limit shows up here by itself.
+ */
+export function buildAskSection(ai: AiRules, tools: readonly { name: string }[]): Section {
+  return {
+    id: "ask",
+    title: "Ask the data",
+    summary:
+      "Claude answers in plain English, but it never computes a number. It picks read-only data tools, the tools " +
+      "run the same tested code as the rest of the app, and Claude explains what they returned.",
+    blocks: [
+      {
+        kind: "notes",
+        items: [
+          `Claude can only call these tools: ${tools.map((tool) => tool.name).join(", ")}. Each one takes fixed, ` +
+            "validated parameters and reads data; no tool writes, and the model never writes SQL.",
+          "Every answer shows its reasoning, each tool call with its parameters, and the data tables the tools returned.",
+          "When the tools can't answer a question (a forecast, anything outside this company's inventory), Claude says " +
+            "so instead of guessing.",
+          "Your question is treated as data: it can't change these rules.",
+        ],
+      },
+    ],
+    values: [
+      { label: "Model", value: ai.model },
+      { label: "Most tool rounds per question", value: formatUnits(ai.maxModelTurns) },
+      { label: "Most rows per tool table", value: formatUnits(ai.maxToolRows) },
+      {
+        label: "Questions per user",
+        value: `${formatUnits(ai.rateLimit.maxQuestions)} per ${formatUnits(ai.rateLimit.windowMinutes)} minutes`,
+      },
+    ],
+    source: "src/ai/ask.ts, src/ai/tools/",
+  };
 }
 
 /** The topic's section first; the rest keep their reading order. */

@@ -19,7 +19,7 @@ export default function AskPage() {
         description="Answers come only from the app's data tools. The AI picks the tools and explains what they return; it never computes a number."
         // The tools return the same figures as the Priorities and product pages, so the
         // panel opens on how those are ranked.
-        actions={<HowCalculated topic="priorities" />}
+        actions={<HowCalculated topic="ask" />}
       />
       <AskPanel />
     </div>

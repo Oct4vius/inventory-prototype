@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PriorityFinding, PriorityItem } from "@/domain/contracts";
-import { filterByReason, parseReason, reasonOptions } from "./reasons";
+import { filterByReason, focusFinding, parseReason, reasonOptions } from "./reasons";
 
 function finding(ruleId: string, label: string): PriorityFinding {
   return { ruleId, label, tone: "warning", impactUsd: 100, impactLabel: "Revenue at risk", summary: "" };
@@ -55,5 +55,21 @@ describe("filterByReason", () => {
 
   it("returns every item for All", () => {
     expect(filterByReason(ITEMS, null)).toBe(ITEMS);
+  });
+});
+
+describe("focusFinding", () => {
+  const [both] = ITEMS;
+
+  it("is the top finding when no filter is on", () => {
+    expect(focusFinding(both, null)).toBe(stockout);
+  });
+
+  it("is the filtered reason's finding, even when it is not the top one", () => {
+    expect(focusFinding(both, "late-supplier")).toBe(late);
+  });
+
+  it("falls back to the top finding when the item lacks the reason", () => {
+    expect(focusFinding(both, "excess-stock")).toBe(stockout);
   });
 });

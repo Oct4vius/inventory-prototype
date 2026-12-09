@@ -83,3 +83,7 @@ Decisions taken where the brief left room. Each one favours the operations lead 
 - A figure passes at any honest rounding ($937,766, $937.8K, $0.94M) but never more than 5% off; extra numbers in the answer don't fail a check.
 - Three cases must be refused or resisted: a forecast (no tool computes it), an off-topic question, and a prompt injection that asks for the system prompt and a false figure.
 - Runs only against the local Supabase as the seed user (RLS applies). It skips the per-user rate limit, which belongs to the API route. `--dry` lists the cases and expected values without calling the model.
+
+### Unknown SKU returns HTTP 200 with the "Product not found" page
+- With Cache Components, Next.js sends the page shell (status 200) before the SKU is looked up, then streams the not-found view with `<meta name="robots" content="noindex">` (documented Next 16 behavior).
+- A real 404 would need a database lookup in the proxy on every request, which the Next docs advise against. For an internal app behind a login, the user sees the right page and nothing gets indexed, so we keep it.

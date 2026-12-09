@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PriorityItem } from "@/domain/contracts";
+import type { PriorityFinding, PriorityItem } from "@/domain/contracts";
 
 /** One "filter by reason" option: a priority rule present in today's list, with how many products it flags. */
 export type ReasonOption = { ruleId: string; label: string; count: number };
@@ -31,6 +31,15 @@ export function parseReason(raw: unknown, options: ReasonOption[]): string | nul
     .refine((id) => ids.includes(id))
     .safeParse(raw);
   return parsed.success ? parsed.data : null;
+}
+
+/**
+ * The finding a row describes: the filtered reason's when a filter is on (a product flagged for
+ * a late supplier shows the late PO, even when its stock-out risk is bigger), else the top one,
+ * which is the one the row is ranked by.
+ */
+export function focusFinding(item: PriorityItem, reason: string | null): PriorityFinding {
+  return item.findings.find((finding) => finding.ruleId === reason) ?? item.findings[0];
 }
 
 /** Pure and shared with the "Ask the data" tools, so it lives in the domain. */

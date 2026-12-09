@@ -4,7 +4,8 @@ import type { PriorityRule, SupplierCostFactor } from "@/domain/contracts";
 import { zScore } from "@/domain/inventory";
 import { PRIORITY_RULES } from "@/domain/priority";
 import { SUPPLIER_FACTORS } from "@/domain/recommendation/factors";
-import { buildSections, orderForTopic, type Section, type SectionId } from "./content";
+import { AI_RULES } from "@/config/ai";
+import { buildAskSection, buildSections, orderForTopic, type Section, type SectionId } from "./content";
 
 const build = (rules: BusinessRules = BUSINESS_RULES, priority = PRIORITY_RULES, factors = SUPPLIER_FACTORS) =>
   buildSections(rules, priority, factors);
@@ -111,5 +112,21 @@ describe("orderForTopic", () => {
     const ordered = orderForTopic(sections, "recommendation");
     expect(ordered).toHaveLength(sections.length);
     expect(ordered.slice(1).map((s) => s.id)).toEqual(sections.map((s) => s.id).filter((id) => id !== "reorder"));
+  });
+});
+
+describe("buildAskSection", () => {
+  const tools = [{ name: "list_priorities" }, { name: "get_product" }];
+
+  it("lists every registered tool and the limits from AI_RULES", () => {
+    const text = JSON.stringify(buildAskSection(AI_RULES, tools));
+    expect(text).toContain("list_priorities, get_product");
+    expect(text).toContain(AI_RULES.model);
+    expect(text).toContain(`${AI_RULES.rateLimit.maxQuestions} per ${AI_RULES.rateLimit.windowMinutes} minutes`);
+  });
+
+  it("opens first on the ask page", () => {
+    const sections = [...build(), buildAskSection(AI_RULES, tools)];
+    expect(orderForTopic(sections, "ask")[0].id).toBe("ask");
   });
 });
