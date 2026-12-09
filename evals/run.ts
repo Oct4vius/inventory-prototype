@@ -89,6 +89,7 @@ async function main() {
       const u = result.usage;
       console.log(`      ${result.status}, ${u.modelTurns} turns, ${u.inputTokens} in (${u.cacheReadInputTokens} cached), ${u.outputTokens} out`);
       console.log(`      "${result.answer}"`);
+      result.items.forEach((item, index) => console.log(`        ${index + 1}. ${item}`));
     }
   }
 

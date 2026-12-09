@@ -6,6 +6,7 @@ function result(overrides: Partial<AskResult> = {}): AskResult {
   return {
     status: "answered",
     answer: "",
+    items: [],
     reasoning: [],
     toolCalls: [{ name: "list_priorities", input: {}, output: { tables: [] }, error: null }],
     usage: { model: "claude-sonnet-5-5", modelTurns: 2, inputTokens: 0, outputTokens: 0, cacheReadInputTokens: 0 },

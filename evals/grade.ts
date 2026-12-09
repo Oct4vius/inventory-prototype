@@ -75,7 +75,8 @@ function includesText(text: string, needle: string): boolean {
 
 export function gradeCase(evalCase: EvalCase, result: AskResult): Grade {
   const { expect } = evalCase;
-  const text = result.answer;
+  // The whole visible answer: the lead-in and the numbered list under it.
+  const text = [result.answer, ...result.items].join("\n");
   const called = new Set(result.toolCalls.map((call) => call.name));
   const checks: Check[] = [];
 

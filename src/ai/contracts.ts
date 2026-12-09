@@ -55,6 +55,8 @@ export const FinalAnswerSchema = z.object({
   answered: z.boolean(),
   /** One or two sentences, for the ops lead. */
   answer: z.string(),
+  /** When the answer is a list (products, orders, suppliers): one entry per item, most important first. Else empty. */
+  items: z.array(z.string()),
   /** The steps the model took: which data it looked at and how it reached the answer. */
   reasoning: z.array(z.string()),
 });
@@ -65,6 +67,8 @@ export const AskResultSchema = z.object({
   /** cannot_answer: the tools do not cover the question, or the model stopped (refusal, turn limit). */
   status: z.enum(["answered", "cannot_answer"]),
   answer: z.string(),
+  /** Shown as a numbered list under the answer; empty when the answer is not a list. */
+  items: z.array(z.string()),
   reasoning: z.array(z.string()),
   toolCalls: z.array(ToolCallRecordSchema),
   /** For cost tracking (evals, logs). */

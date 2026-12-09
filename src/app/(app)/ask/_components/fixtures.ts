@@ -17,8 +17,12 @@ const USAGE: AskResult["usage"] = {
 
 export const STOCKOUT_RESULT: AskResult = {
   status: "answered",
-  answer:
-    "Three products are at risk of running out before new stock arrives. The biggest is the Insulated Steel Tumbler 20oz (SKU-0012): 7 days of cover left and $937,766 of revenue at risk.",
+  answer: "Three products are at risk of running out before new stock arrives:",
+  items: [
+    "SKU-0012 Insulated Steel Tumbler 20oz: 7 days of cover, $937,766 of revenue at risk.",
+    "SKU-0093 Bamboo Cutting Board Set: 11 days of cover, $212,450 of revenue at risk.",
+    "SKU-0141 Linen Throw Blanket: 4 days of cover, $48,311 of revenue at risk.",
+  ],
   reasoning: [
     "Listed the products flagged with a stock-out risk, ranked by money impact.",
     "Opened SKU-0012, the top one, to see when it runs out and when the next stock arrives.",
@@ -113,6 +117,7 @@ export const STOCKOUT_RESULT: AskResult = {
 export const CANNOT_ANSWER_RESULT: AskResult = {
   status: "cannot_answer",
   answer: "The data tools cover stock, sales, purchase orders and suppliers. They have no marketing spend data.",
+  items: [],
   reasoning: ["Checked the available tools: none returns marketing or advertising data."],
   toolCalls: [],
   usage: { ...USAGE, modelTurns: 1 },

@@ -21,6 +21,8 @@ export const AI_RULES = {
   maxModelTurns: 6,
   /** Most rows one tool returns, so a broad question cannot flood the context. */
   maxToolRows: 50,
+  /** Most entries in a list answer; the tables under the answer carry the rest. */
+  maxAnswerItems: 5,
   /** Rows a list tool returns when the model does not ask for a number (below the cap on purpose). */
   defaultToolRows: 20,
   /** Weeks of sales history returned when the model does not ask for a number. */

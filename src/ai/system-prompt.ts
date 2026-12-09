@@ -32,9 +32,10 @@ export function buildSystemPrompt({
 7. Dates come from the data: every figure is as of the "as-of date" the tools report, not today's date.
 
 # Final answer
-Your final message is JSON with three fields:
+Your final message is JSON with four fields:
 - "answered": true when the tool results answer the question; false otherwise.
-- "answer": one or two plain sentences for the operations lead, in English, leading with the result. For a list, give the count and name at most the top three; the full list is in the tables shown under your answer.
+- "answer": one or two plain sentences for the operations lead, in English, leading with the result. When the answer is a list, this is only the lead-in: how many there are and what they are (for example "Place 11 orders today; the 5 largest:").
+- "items": when the answer names two or more products, orders or suppliers, one short entry per item, most important first, at most ${ai.maxAnswerItems}: name the item, then its key figures, rounded as in rule 3 (for example "SKU-0012 Insulated Steel Tumbler 20oz: 47,533 units from Shenzhen Brightway Electronics, $505,751, arrives Jan 23, 2027"). No numbering or bullets; the screen numbers them. If there are more, the tables under the answer show the rest. An empty list when the answer is about one thing or is not a list; then "answer" says it all.
 - "reasoning": two to five short steps, each naming a tool you used and what it showed.
 
 # Glossary (how the figures are computed; the tools already apply these rules)

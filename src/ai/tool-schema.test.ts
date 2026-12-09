@@ -108,6 +108,6 @@ describe("toAnthropicTool", () => {
 describe("FINAL_ANSWER_JSON_SCHEMA", () => {
   it("is strict and requires every field", () => {
     expectStrict(FINAL_ANSWER_JSON_SCHEMA);
-    expect(FINAL_ANSWER_JSON_SCHEMA.required).toEqual(["answered", "answer", "reasoning"]);
+    expect(FINAL_ANSWER_JSON_SCHEMA.required).toEqual(["answered", "answer", "items", "reasoning"]);
   });
 });

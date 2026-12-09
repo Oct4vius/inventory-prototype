@@ -72,6 +72,7 @@ const SERVICES = {} as ToolServices; // the test tools never touch services
 const ANSWER: FinalAnswer = {
   answered: true,
   answer: "There are 42 things in Garden.",
+  items: [],
   reasoning: ["count_things showed 42 things in Garden."],
 };
 
@@ -267,6 +268,7 @@ describe("createAskService: stops", () => {
     const declined: FinalAnswer = {
       answered: false,
       answer: "The tools don't cover marketing spend, so I can't answer that.",
+      items: [],
       reasoning: ["No tool returns marketing data."],
     };
     const { ask } = setup([final(declined)]);
@@ -355,7 +357,7 @@ describe("createAskService: requests", () => {
       expect(request.output_config?.effort).toBe(AI_RULES.effort);
       expect(request.output_config?.format).toMatchObject({
         type: "json_schema",
-        schema: { type: "object", additionalProperties: false, required: ["answered", "answer", "reasoning"] },
+        schema: { type: "object", additionalProperties: false, required: ["answered", "answer", "items", "reasoning"] },
       });
       expect(request.betas).toContain("server-side-fallback-2026-07-01");
       expect(request.fallbacks).toBe("default");

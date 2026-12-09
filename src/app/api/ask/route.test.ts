@@ -23,6 +23,7 @@ const { POST, maxDuration } = await import("./route");
 const RESULT: AskResult = {
   status: "answered",
   answer: "SKU-001 runs out first.",
+  items: [],
   reasoning: ["list_priorities showed SKU-001 at the top."],
   toolCalls: [],
   usage: { model: "claude-sonnet-5-5", modelTurns: 2, inputTokens: 10, outputTokens: 5, cacheReadInputTokens: 0 },
