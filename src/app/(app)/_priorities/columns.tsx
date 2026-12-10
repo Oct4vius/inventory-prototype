@@ -33,7 +33,8 @@ function ProductCell({
 /** A figure with a small label under it, right-aligned. */
 function FigureCell({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex flex-col items-end">
+    // Right-aligned in the table; left-aligned in the phone's card layout.
+    <div className="flex flex-col sm:items-end">
       <span className="font-medium">{value}</span>
       <span className="text-xs text-muted-foreground">{label}</span>
     </div>
@@ -50,7 +51,7 @@ function ImpactCell({
 }) {
   if (impactUsd === 0) {
     return (
-      <div className="flex flex-col items-end text-muted-foreground">
+      <div className="flex flex-col text-muted-foreground sm:items-end">
         <span aria-hidden="true">—</span>
         <span className="text-xs">No money at risk</span>
       </div>
@@ -81,8 +82,9 @@ export function priorityColumns(
     {
       key: "reasons",
       header: "Why",
+      fullWidth: true,
       render: (item) => (
-        <div className="flex min-w-36 flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 sm:min-w-36">
           {item.findings.map((finding) => (
             <ReasonChip
               key={finding.ruleId}
@@ -96,8 +98,9 @@ export function priorityColumns(
     {
       key: "summary",
       header: "What's happening",
+      fullWidth: true,
       render: (item) => (
-        <p className="max-w-md min-w-56 text-pretty whitespace-normal text-muted-foreground">
+        <p className="text-pretty whitespace-normal text-muted-foreground sm:max-w-md sm:min-w-56">
           {focusFinding(item, reason).summary}
         </p>
       ),

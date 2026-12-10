@@ -17,10 +17,15 @@ export function AppShell({ userMenu, asOf, children }: AppShellProps) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 h-(--app-header-height) border-b bg-background/90 backdrop-blur-sm">
-        <div className="mx-auto flex h-full max-w-screen-2xl items-center gap-6 px-6">
-          <Link href="/" className="flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        {/* On a phone: mark only, icon-only sign out, no email, so the two nav links always fit on one line. */}
+        <div className="mx-auto flex h-full max-w-screen-2xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+          <Link
+            href="/"
+            aria-label="Inventory Intelligence"
+            className="flex shrink-0 items-center gap-2 rounded-md text-sm font-semibold tracking-tight whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
             <BrandMark />
-            Inventory Intelligence
+            <span className="hidden sm:inline">Inventory Intelligence</span>
           </Link>
 
           {/* Same links in the fallback, so nothing shifts when the active state appears. */}
@@ -39,7 +44,7 @@ export function AppShell({ userMenu, asOf, children }: AppShellProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-screen-2xl flex-1 px-6 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-screen-2xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
     </div>
   );
 }

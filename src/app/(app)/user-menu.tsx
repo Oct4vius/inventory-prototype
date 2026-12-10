@@ -14,13 +14,14 @@ export async function UserMenu() {
 
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <span className="truncate text-sm text-muted-foreground" title={user.email}>
+      <span className="hidden truncate text-sm text-muted-foreground md:inline" title={user.email}>
         {user.email}
       </span>
       <form action={signOut}>
-        <Button type="submit" variant="ghost" size="sm">
+        {/* Icon only on a phone; the accessible name stays "Sign out". */}
+        <Button type="submit" variant="ghost" size="sm" aria-label="Sign out">
           <LogOut aria-hidden="true" />
-          Sign out
+          <span className="hidden sm:inline">Sign out</span>
         </Button>
       </form>
     </div>
@@ -31,8 +32,8 @@ export async function UserMenu() {
 export function UserMenuSkeleton() {
   return (
     <div className="flex items-center gap-2" aria-hidden="true">
-      <Skeleton className="h-4 w-44" />
-      <Skeleton className="h-7 w-22" />
+      <Skeleton className="hidden h-4 w-44 md:block" />
+      <Skeleton className="h-7 w-8 sm:w-22" />
     </div>
   );
 }

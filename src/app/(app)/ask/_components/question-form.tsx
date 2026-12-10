@@ -64,10 +64,11 @@ export function QuestionForm({ value, onChange, onSubmit, pending, textareaRef }
         className="block max-h-48 min-h-16 w-full resize-none bg-transparent px-4 pt-3 text-[0.9375rem] leading-relaxed outline-none field-sizing-content placeholder:text-muted-foreground read-only:text-muted-foreground"
       />
       <div className="flex items-center justify-between gap-3 py-2.5 pr-2.5 pl-4">
-        <p id={hintId} className="text-xs text-muted-foreground">
+        {/* Keyboard hint only where there is a keyboard; screen readers still get it through aria-describedby. */}
+        <p id={hintId} className="hidden text-xs text-muted-foreground sm:block">
           <Kbd>Enter</Kbd> to ask, <Kbd>Shift</Kbd> + <Kbd>Enter</Kbd> for a new line
         </p>
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-3">
           <span className="text-xs text-muted-foreground tabular-nums">
             <span className="sr-only">Characters used: </span>
             {formatUnits(value.length)}/{formatUnits(MAX_LENGTH)}

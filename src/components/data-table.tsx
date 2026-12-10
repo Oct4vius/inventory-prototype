@@ -8,6 +8,8 @@ export type DataTableColumn<Row> = {
   header: string;
   /** "right" for numbers, so digits line up. */
   align?: "left" | "right";
+  /** On a phone, where each row is a card: take the card's full width (long text, chips). */
+  fullWidth?: boolean;
   render: (row: Row) => ReactNode;
 };
 
@@ -27,11 +29,25 @@ type DataTableProps<Row> = {
 
 const alignClass = { left: "text-left", right: "text-right" } as const;
 
+/** Makes the first cell a link whose ::after covers the whole row or card (works by keyboard). */
+function StretchedLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+    >
+      {children}
+    </Link>
+  );
+}
+
 /**
  * Generic, typed table. A server component: column render functions run on the
  * server and never cross into the browser.
  * The table owns its scroll area, so the header stays visible (sticky) and wide
  * tables scroll sideways in any container, including narrow panels.
+ * On a phone the same columns render as a list of cards instead: the first column is the card's
+ * title, the others are label/value pairs, so no figure hides off-screen behind a sideways scroll.
  */
 export function DataTable<Row>({
   columns,
@@ -44,13 +60,38 @@ export function DataTable<Row>({
 }: DataTableProps<Row>) {
   if (rows.length === 0 && empty) return empty;
 
+  const [titleColumn, ...detailColumns] = columns;
+
   return (
-    <div
-      className={cn(
-        "max-h-[calc(100dvh-var(--app-header-height)-3rem)] overflow-auto rounded-xl border bg-card",
-        className,
-      )}
-    >
+    <>
+      <ul aria-label={caption} className="flex flex-col gap-2 sm:hidden">
+        {rows.map((row) => {
+          const href = getRowHref?.(row);
+          const title = titleColumn.render(row);
+          return (
+            <li key={getRowKey(row)} className="relative rounded-xl border bg-card p-3 text-sm tabular-nums">
+              {href ? <StretchedLink href={href}>{title}</StretchedLink> : title}
+              {detailColumns.length > 0 && (
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3">
+                  {detailColumns.map((column) => (
+                    <div key={column.key} className={cn("flex min-w-0 flex-col gap-0.5", column.fullWidth && "col-span-2")}>
+                      <dt className="text-xs text-muted-foreground">{column.header}</dt>
+                      <dd className="min-w-0">{column.render(row)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div
+        className={cn(
+          "hidden max-h-[calc(100dvh-var(--app-header-height)-3rem)] overflow-auto rounded-xl border bg-card sm:block",
+          className,
+        )}
+      >
       <table className="w-full text-sm tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <TableHeader className="sticky top-0 z-10 bg-muted [&_tr]:border-b-0">
@@ -80,14 +121,8 @@ export function DataTable<Row>({
                   return (
                     <TableCell key={column.key} className={cn("px-3 py-2.5", alignClass[column.align ?? "left"])}>
                       {href && index === 0 ? (
-                        // Stretched link: its ::after covers the whole row. Anything clickable
-                        // inside another cell needs `relative z-10` to sit above it.
-                        <Link
-                          href={href}
-                          className="outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
-                        >
-                          {content}
-                        </Link>
+                        // Anything clickable inside another cell needs `relative z-10` to sit above the link.
+                        <StretchedLink href={href}>{content}</StretchedLink>
                       ) : (
                         content
                       )}
@@ -99,6 +134,7 @@ export function DataTable<Row>({
           })}
         </TableBody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }

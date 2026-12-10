@@ -21,7 +21,7 @@ function isActive(item: (typeof NAV_ITEMS)[number], pathname: string) {
  */
 export function NavLinks({ pathname }: { pathname?: string }) {
   return (
-    <nav aria-label="Main" className="flex items-center gap-1">
+    <nav aria-label="Main" className="flex min-w-0 items-center gap-1">
       {NAV_ITEMS.map((item) => {
         const active = pathname !== undefined && isActive(item, pathname);
         return (
@@ -31,7 +31,7 @@ export function NavLinks({ pathname }: { pathname?: string }) {
             aria-current={active ? "page" : undefined}
             className={cn(
               // Color-only change, no motion: people use this nav many times a day.
-              "rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+              "rounded-md px-2 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground sm:px-2.5 transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
               active && "bg-muted text-foreground",
             )}
           >

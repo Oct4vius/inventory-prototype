@@ -43,7 +43,11 @@ export function ReasonFilter({ options, active, total }: ReasonFilterProps) {
   ];
 
   return (
-    <nav aria-label="Filter by reason" className="flex h-8 items-center gap-0.5 rounded-lg bg-muted p-0.5">
+    // One line at any width: on a phone the options scroll sideways instead of wrapping their labels.
+    <nav
+      aria-label="Filter by reason"
+      className="flex h-8 max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 [scrollbar-width:none]"
+    >
       {links.map((link) => {
         const isSelected = link.key === selected;
         return (
@@ -56,7 +60,7 @@ export function ReasonFilter({ options, active, total }: ReasonFilterProps) {
             }}
             aria-current={link.key === activeKey ? "true" : undefined}
             className={cn(
-              "flex h-7 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-[background-color,color,box-shadow] duration-150 ease-out outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+              "flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[background-color,color,box-shadow] duration-150 ease-out outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
               isSelected && "bg-background text-foreground shadow-sm",
             )}
           >
