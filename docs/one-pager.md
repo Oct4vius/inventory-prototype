@@ -33,7 +33,7 @@ pilot: stock-out days, excess inventory and planning hours, before and after.
 I built with **Claude Code**. I wrote the rules first (layers, DRY/SOLID, security, "code computes, AI
 explains") and approved the schema, contracts and every formula before any code was written. Then up to four
 subagents built in parallel git worktrees, each owning its own files. Every diff was reviewed before merging.
-About 90 small commits, each marked as co-authored by the AI.
+About 100 small commits, each marked as co-authored by the AI.
 
 What review, tests and evals caught:
 - **A formula that read the season as growth.** The first trend compared the last 90 days with the 90 before,

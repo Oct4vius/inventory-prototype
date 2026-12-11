@@ -3,77 +3,167 @@
 Covers the three things Nine-67 asked for: **business outcome and ROI**, **UI/UX polish**, and **AI-native
 building with a human in the loop**.
 
-**Before the call**
-- Sign in at https://inventory-prototype-eight.vercel.app (the test email is in the README; the password was
-  sent with the link). Open three tabs: **Priorities**, **Ask the data**, and the GitHub repo's commit list.
-- Ask one question about 2 minutes before, to warm up the model (the gateway's free tier can be slow on the
-  first call).
-- Figures below are for data as of Dec 11, 2026. If the data was re-seeded, the stories are the same and the
-  dollars move a little.
+How to read it: **▶** is what you do on screen. The lines under **Say** are what you say, one sentence per line.
+Figures are for data as of Dec 11, 2026.
+
+## Before recording
+
+- Sign in at https://inventory-prototype-eight.vercel.app (test email in the README; password sent with the link).
+- Open three tabs: **Priorities**, **Ask the data**, and the GitHub repo's **commit list**.
+- About 2 minutes before: ask one question in Ask the data, to warm up the model.
+- Browser full screen, zoom 110–125%, notifications off.
 
 ---
 
-## 0:00 – 0:30 · The problem and the outcome
+## 1 · Hello and the problem · 0:00 – 0:30
 
-Start on **Priorities**, already signed in. Greeting: about 5 seconds, then straight into the problem.
+▶ Start on **Priorities**.
 
-> "Hi, I'm Octavio. This is Inventory Intelligence, the take-home for Nine-67."
+**Say**
 
-> "The ops team plans 200 products in spreadsheets. Top sellers run out, slow movers tie up cash, and they
-> find out too late. This is the screen the operations lead opens every morning. The outcome: they act before
-> the stock-out, not after."
+Hi, I'm Octavio. This is Inventory Intelligence, the take-home for Nine-67.
 
-## 0:30 – 1:30 · Priorities: where the money is
+The ops team plans 200 products in spreadsheets.
 
-- Point at the cards: **$1.5M revenue at risk**, **$526K cash tied up**, **20 products need action**.
-- > "Ranked by money, not by alerts. Each row says why in one sentence."
-- Row 1, **SKU-0012 Insulated Steel Tumbler**: the best seller has 8 days of stock and its fastest supplier needs
-  46 days. **$917,519** of revenue at risk. > "If we see this today, we can still act."
-- UX beat: click **Excess stock**, then **All**. > "Filters are instant and every view is a link you can share."
-- Open **How this is calculated** for a second: > "Every formula and threshold, straight from the config the
-  code uses." Close it.
+Top sellers run out, slow movers tie up cash, and they find out too late.
 
-## 1:30 – 2:20 · Recommendation: one decision, $296K
+This is the screen the operations lead opens every morning.
 
-- In **Orders to place today**, click **SKU-0093 Cast Iron Dutch Oven**.
-- > "The cheapest supplier saves $72K. But it arrives 59 days later, and we'd lose $368K of margin with an empty
-  > shelf. The app recommends the faster supplier: one decision, about $296K better, explained in dollars."
-
-## 2:20 – 3:30 · Ask the data: AI that shows its work
-
-- Click the suggestion **"What should I order today, and from which supplier?"** While it runs (about 20 s):
-  > "The AI never computes a number. It picks from six read-only data tools and explains what they return.
-  > It can't write SQL."
-- On the answer: the lead-in and the five largest orders, numbered.
-- Scroll to **Data behind this answer**: > "Every figure is in these tables, the same rows the AI read."
-
-## 3:30 – 4:30 · How I built it: AI-native, human in the loop
-
-- > "I built it with Claude Code. I wrote the rules first: layers, security, and 'code computes, AI explains'.
-  > I approved the schema and every formula before code. Up to four agents built in parallel, and I reviewed every
-  > diff before it merged."
-- Show the commit list: > "About 90 small commits, each marked as co-authored by the AI. Nothing hidden."
-- One catch story (pick one):
-  - > "The first demand trend compared the last 90 days with the 90 before, so December looked like growth and
-    > every forecast was inflated. Review caught it, and I approved the change to year over year."
-  - > "Testing in production, that question took 55 seconds. We redesigned the tool so it takes one round, and
-    > added an eval that fails if it gets slow again."
-- > "Over 430 tests, 12 golden questions against the real model with answers taken from the code, and security
-  > tests on every table."
-
-## 4:30 – 5:00 · The return, and next
-
-- > "On this data: $1.5M of revenue at risk visible before it's lost, $526K of cash to free up, and single decisions
-  > worth hundreds of thousands. It costs about a cent per AI question to run."
-- > "Next: connect the real ERP data, turn a recommendation into a draft PO, and measure stock-out days and
-  > excess before and after in a pilot."
-- Close: > "Thanks for watching. Happy to go deeper on any part."
+The outcome: they act before the stock-out, not after.
 
 ---
 
-**If something goes wrong**
-- The answer is slow or fails: "the model runs on a free tier with rate limits." Ask again, or move on; the rest
-  of the app doesn't depend on the model.
-- Questions about a formula: open **How this is calculated** or `docs/assumptions.md`.
-- Asked about ROI assumptions: the dollars come from the app; the only assumption is a 20% carrying cost on
-  excess stock (in the one-page note, labelled). Revenue at risk is revenue, not profit.
+## 2 · Priorities: where the money is · 0:30 – 1:30
+
+▶ Point at the four cards at the top.
+
+**Say**
+
+**$1.5 million** of revenue at risk. **$526 thousand** of cash tied up. **20 products** need action today.
+
+The list is ranked by money, not by alerts. Each row says why in one sentence.
+
+▶ Point at row 1: **Insulated Steel Tumbler**.
+
+**Say**
+
+Our best seller has **8 days** of stock. Its fastest supplier needs **46 days**.
+
+That's **$917 thousand** of revenue at risk. If we see it today, we can still act.
+
+▶ Click **Excess stock**, then **All**.
+
+**Say**
+
+Filters are instant, and every view is a link you can share.
+
+▶ Click **How this is calculated**. Wait one second. Close it.
+
+**Say**
+
+Every formula and threshold, straight from the config the code uses.
+
+---
+
+## 3 · One decision worth $296K · 1:30 – 2:20
+
+▶ Scroll to **Orders to place today**. Click **Cast Iron Dutch Oven** (SKU-0093).
+
+**Say**
+
+The cheapest supplier saves **$72 thousand**.
+
+But it arrives **59 days** later, and we'd lose **$368 thousand** of margin with an empty shelf.
+
+So the app recommends the faster supplier.
+
+One decision, about **$296 thousand** better, explained in dollars.
+
+---
+
+## 4 · Ask the data: AI that shows its work · 2:20 – 3:30
+
+▶ Go to **Ask the data**. Click the suggestion **"What should I order today, and from which supplier?"**
+
+**Say** (while it runs, about 20 seconds)
+
+The AI never computes a number.
+
+It picks from six read-only data tools and explains what they return.
+
+It can't write SQL.
+
+▶ When the answer appears, point at the first line and the numbered list.
+
+**Say**
+
+A short answer first, then the five largest orders.
+
+▶ Scroll down to **Data behind this answer**.
+
+**Say**
+
+Every figure is in these tables: the same rows the AI read.
+
+---
+
+## 5 · How I built it · 3:30 – 4:30
+
+**Say**
+
+I built it with Claude Code.
+
+I wrote the rules first: layers, security, and "code computes, AI explains".
+
+I approved the schema and every formula before any code.
+
+Up to four agents built in parallel, and I reviewed every change before it merged.
+
+▶ Switch to the **GitHub commit list** tab.
+
+**Say**
+
+About 100 small commits, each marked as co-authored by the AI. Nothing hidden.
+
+One example of review catching a bug:
+
+The first demand trend compared the last 90 days with the 90 before.
+
+So December looked like growth, and every forecast was too high.
+
+Review caught it, and I approved the change to year over year.
+
+Over 430 tests, 12 golden questions against the real model, and security tests on every table.
+
+---
+
+## 6 · The return, and next · 4:30 – 5:00
+
+▶ Switch back to **Priorities**.
+
+**Say**
+
+On this data: **$1.5 million** of revenue at risk, visible before it's lost.
+
+**$526 thousand** of cash to free up.
+
+And single decisions worth hundreds of thousands.
+
+It costs about one cent per AI question to run.
+
+Next: connect the real ERP data, turn a recommendation into a draft purchase order, and measure the results in a
+pilot.
+
+Thanks for watching. Happy to go deeper on any part.
+
+---
+
+## If something goes wrong
+
+- **The AI answer is slow or fails:** say "the model runs on a free tier with rate limits", ask again or move on.
+  The rest of the app doesn't depend on the model.
+- **Asked about a formula:** open **How this is calculated**, or `docs/assumptions.md`.
+- **Asked about the ROI numbers:** the dollars come from the app. The only assumption is a 20% yearly carrying cost
+  on excess stock (labelled in the one-page note). Revenue at risk is revenue, not profit.
+- **Another catch story, if asked:** "Testing in production, the order question took 55 seconds. We redesigned the
+  tool so it takes one round, and added an eval that fails if it gets slow again."
