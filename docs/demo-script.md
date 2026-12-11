@@ -15,6 +15,10 @@ building with a human in the loop**.
 
 ## 0:00 – 0:30 · The problem and the outcome
 
+Start on **Priorities**, already signed in. Greeting: about 5 seconds, then straight into the problem.
+
+> "Hi, I'm Octavio. This is Inventory Intelligence, the take-home for Nine-67."
+
 > "The ops team plans 200 products in spreadsheets. Top sellers run out, slow movers tie up cash, and they
 > find out too late. This is the screen the operations lead opens every morning. The outcome: they act before
 > the stock-out, not after."
@@ -63,6 +67,7 @@ building with a human in the loop**.
   > worth hundreds of thousands. It costs about a cent per AI question to run."
 - > "Next: connect the real ERP data, turn a recommendation into a draft PO, and measure stock-out days and
   > excess before and after in a pilot."
+- Close: > "Thanks for watching. Happy to go deeper on any part."
 
 ---
 
